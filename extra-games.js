@@ -1,7 +1,7 @@
 import {groupLabels,scrambledSentence,sentenceWords,shuffle} from './model.js';
 import {createMole,renderMole} from './mole.js?v=arena1';
 
-export const specialTypes = new Set(['box','order','sort','tf','mole']);
+export const specialTypes = new Set(['order','sort','tf','mole']);
 export const examples = {
  quiz:[['Türkiye’nin başkenti?','Ankara','İzmir','Bursa'],['Bir hafta kaç gün?','7','5','9']],
  flash:[['Fotosentez','Bitkilerin ışık enerjisiyle besin üretmesi.'],['Buharlaşma','Sıvının gaz hâline geçmesi.']],
@@ -28,25 +28,13 @@ export function modeHelp(type) {
 }
 export function createSpecial(g){
  if(g.type==='mole')return createMole();
- return {index:0,score:0,order:shuffle(g.rows.map((_,i)=>i)),opened:new Set(),selected:null,marked:null,tokens:[],sequence:[],checked:false};
+ return {index:0,score:0,order:shuffle(g.rows.map((_,i)=>i)),marked:null,tokens:[],sequence:[],checked:false};
 }
 export function renderSpecial(g,st,box,{el,button,redraw,restart}){
  if(g.type==='mole'){renderMole(g,st,box,{el,button,redraw,restart});return}
  const count=g.rows.length;
  const advance=()=>{st.index++;st.marked=null;st.tokens=[];st.sequence=[];st.checked=false;redraw();box.ownerDocument.getElementById('runTitle')?.focus()};
  const done=text=>box.append(el('h3',text),button('Yeniden oyna',restart,'primary'));
- if(g.type==='box'){
-   box.append(el('p',`${st.opened.size} / ${count} kutu açıldı`));
-   if(st.selected!==null){const content=el('h3',g.rows[st.selected][0]);content.id='box-content';content.tabIndex=-1;box.append(content)}
-   const grid=el('div',undefined,'box-grid');
-   for(const [number,i] of st.order.entries()){
-     const b=button(st.opened.has(i)?`${number+1} · Açık`:`Kutu ${number+1}`,()=>{st.opened.add(i);st.selected=i;redraw();box.ownerDocument.getElementById('box-content')?.focus()});
-     b.setAttribute('aria-pressed',String(st.selected===i));grid.append(b);
-   }
-   box.append(grid);
-   if(st.opened.size===count)box.append(button('Yeniden oyna',restart));
-   return;
- }
  if(st.index===count){done(`Sonuç: ${st.score} / ${count}`);return}
  const row=g.rows[g.type==='order'?st.index:st.order[st.index]];
  box.append(el('p',`${st.index+1} / ${count}`));

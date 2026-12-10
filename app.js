@@ -1,9 +1,10 @@
 import {types,themes,checkedGame,parseRows,printRows,parseImport,choiceTypes} from './model.js';
-import {specialTypes,examples,modeHelp,createSpecial,renderSpecial} from './extra-games.js?v=arena1';
+import {specialTypes,examples,modeHelp,createSpecial,renderSpecial} from './extra-games.js?v=box1';
 import {stopMole} from './mole.js?v=arena1';
 import {createMatch,renderMatch} from './match.js?v=match1';
 import {createQuiz,renderQuiz} from './quiz.js?v=quiz1';
 import {createWheel,renderWheel,stopWheel} from './wheel.js?v=wheel1';
+import {createBoxes,renderBoxes} from './box.js?v=box1';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
@@ -101,8 +102,8 @@ applyImport.onclick=()=>{
 $('play').onclick=()=>editAction(()=>start(draft()));
 function start(g){
  stopMole(run?.special);stopWheel(run?.wheel);
- if(['mole','match','quiz','wheel'].includes(g.type))document.body.dataset.playing=g.type;else delete document.body.dataset.playing;
- run={g,index:0,flip:false,wheel:g.type==='wheel'?createWheel(g.rows):null,quiz:g.type==='quiz'?createQuiz(g.rows):null,match:g.type==='match'?createMatch(g.rows):null,special:specialTypes.has(g.type)?createSpecial(g):null};
+ if(['mole','match','quiz','wheel','box'].includes(g.type))document.body.dataset.playing=g.type;else delete document.body.dataset.playing;
+ run={g,index:0,flip:false,boxes:g.type==='box'?createBoxes(g.rows):null,wheel:g.type==='wheel'?createWheel(g.rows):null,quiz:g.type==='quiz'?createQuiz(g.rows):null,match:g.type==='match'?createMatch(g.rows):null,special:specialTypes.has(g.type)?createSpecial(g):null};
  prepare();$('editor').hidden=true;$('play').hidden=true;$('game').hidden=false;render();$('runTitle').focus();
 }
 function prepare(){run.flip=false}
@@ -112,7 +113,9 @@ function render(){
  if(g.type==='match')top.classList.add('match-top');
  if(g.type==='quiz')top.classList.add('quiz-top');
  if(g.type==='wheel')top.classList.add('draw-top');
+ if(g.type==='box')top.classList.add('vault-top');
  const box=el('div',undefined,'playbox');box.style.setProperty('--bg',themes[g.theme][1]);box.style.setProperty('--fg',themes[g.theme][2]);root.append(box);
+ if(run.boxes){renderBoxes(g,run.boxes,box,{el,button,redraw:render,restart:()=>start(g)});return}
  if(run.wheel){renderWheel(g,run.wheel,box,{el,button,redraw:render,restart:()=>start(g)});return}
  if(run.quiz){renderQuiz(g,run.quiz,box,{el,button,redraw:render,restart:()=>start(g)});return}
  if(run.match){renderMatch(g,run.match,box,{el,button,redraw:render,restart:()=>start(g)});return}
