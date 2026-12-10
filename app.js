@@ -1,6 +1,6 @@
 import {types,themes,checkedGame,parseRows,printRows,parseImport,choiceTypes} from './model.js';
 import {examples,modeHelp} from './extra-games.js?v=puzzles1';
-import {createMole,renderMole,stopMole} from './mole.js?v=arena1';
+import {createMole,renderMole,stopMole} from './mole.js?v=hit1';
 import {createMatch,renderMatch} from './match.js?v=match1';
 import {createQuiz,createTruth,renderQuiz} from './quiz.js?v=cards1';
 import {createDeck,renderDeck} from './deck.js?v=cards1';
@@ -132,7 +132,7 @@ function start(g,origin='editor',focusId=null,restoreY=window.scrollY){
  $('editor').hidden=true;$('play').hidden=true;$('game').hidden=false;render();$('runTitle').focus({preventScroll:true});window.scrollTo(0,0);
 }
 function render(){
- const {g,origin,focusId,restoreY}=run,root=$('game');root.replaceChildren();const top=el('div',undefined,'workhead'),h=el('h3',g.title);h.id='runTitle';h.tabIndex=-1;top.append(h,origin==='home'?button('‹ Oyunlara dön',()=>showHome(focusId,restoreY)):button('Düzenlemeye dön',()=>{edit();$('play').focus()}));root.append(top);
+ const {g,origin,focusId,restoreY}=run,root=$('game');root.replaceChildren();const top=el('div',undefined,'workhead'),h=el('h3',g.title);h.id='runTitle';h.tabIndex=-1;const back=origin==='home'?button('‹ Oyunlara dön',()=>showHome(focusId,restoreY)):button('Düzenlemeye dön',()=>{edit();$('play').focus()});back.id='runBack';top.append(h,back);root.append(top);
  if(g.type==='mole')top.classList.add('mole-top');
  if(g.type==='match')top.classList.add('match-top');
  if(g.type==='quiz'||g.type==='tf')top.classList.add('quiz-top');

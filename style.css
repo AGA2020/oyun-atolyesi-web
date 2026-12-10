@@ -119,3 +119,13 @@ body[data-playing=match] .work{background:none;border:0;padding:0}
 @keyframes match-shake{25%{transform:translateX(-.16rem)}75%{transform:translateX(.16rem)}}
 @media(max-width:430px){.match-top button{min-height:44px;font-size:.76rem;padding:.36rem .45rem}.match-top h3{font-size:.9rem}.match-orbit{margin-right:.38rem}.match-stage .match-card{gap:.23rem}.match-badge{font-size:.66rem;padding:.16rem .22rem}.match-feedback{line-height:1.2}}
 @media(prefers-reduced-motion:reduce){.match-stage .match-card{animation:none;transition:none}}
+
+/* Mole impacts are shown where the player tapped, not only below the field. */
+.mole-hole .mole-target{min-height:3.8rem;min-width:44px;cursor:pointer}
+.mole-target .mole-mascot,.mole-target .mole-label{pointer-events:none}
+.mole-impact{position:absolute;z-index:2;left:50%;top:35%;transform:translate(-50%,-50%);white-space:nowrap;border-radius:999px;border:2px solid #fff9;
+ padding:.26rem .46rem;font-size:clamp(.84rem,2.8vw,1.32rem);font-weight:900;line-height:1.1;color:#133724;background:#c8ffbe;box-shadow:0 .19rem .42rem #0006;
+ animation:mole-hit-pop .32s ease-out}
+.mole-impact[data-hit=bad]{color:#571623;background:#ffe2de}
+@keyframes mole-hit-pop{from{opacity:.45;transform:translate(-50%,-17%) scale(.68)}55%{opacity:1;transform:translate(-50%,-57%) scale(1.16)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@media(prefers-reduced-motion:reduce){.mole-impact{animation:none}}
