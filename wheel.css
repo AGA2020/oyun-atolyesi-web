@@ -1,0 +1,40 @@
+body[data-playing=wheel]{background:#20182a;color:#fff9ef}
+body[data-playing=wheel] header{background:#211829;color:#fff9ef;border-color:#4a3b55}
+body[data-playing=wheel] .brand .logo{background:#ffe3a5;color:#49273f}
+body[data-playing=wheel] :is(.intro,.library,.workhead:has(#workTitle),#notice){display:none}
+body[data-playing=wheel] main{max-width:1120px;padding:clamp(.5rem,2.3vw,1.4rem)}
+body[data-playing=wheel] .layout{display:block}
+body[data-playing=wheel] .work{background:none;border:0;padding:0}
+.draw-top{margin-bottom:.65rem;gap:.5rem;align-items:center}.draw-top h3{margin:0;overflow-wrap:anywhere}
+.draw-top button{background:#352741;color:#fff;border:1px solid #614d70;white-space:nowrap;min-height:44px}
+.draw-stage{--ground:#193e35;--light:#477951;--accent:#ffe2a0;--ink:#312237;isolation:isolate;position:relative;overflow:hidden;padding:clamp(.7rem,3vw,2rem);border:1px solid #fff5;border-radius:clamp(14px,3vw,29px);color:#fff;
+ background:radial-gradient(ellipse at 23% 15%,var(--light),transparent 70%),var(--ground);box-shadow:0 .8rem 2rem #0005}
+.draw-stage[data-theme=night]{--ground:#24204c;--light:#544392;--accent:#ffe591}
+.draw-stage[data-theme=sun]{--ground:#643820;--light:#a96136;--accent:#fff0b4}
+.draw-stage[data-theme=berry]{--ground:#5a2047;--light:#9b3d74;--accent:#ffd3ed}
+.draw-stage[data-theme=ocean]{--ground:#173651;--light:#226e8d;--accent:#c6f7ff}
+.draw-deck{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(1rem,5vw,4rem);align-items:center}
+.draw-frame{box-sizing:border-box;position:relative;isolation:isolate;display:grid;place-items:center;width:min(100%,30rem);aspect-ratio:1;border-radius:50%;padding:2.8%;margin:.6rem auto 0;
+ background:radial-gradient(circle,#2b2035 62%,#30203f 67%,#684c6a 68%,#3d2849 72%);box-shadow:0 .55rem #302038,0 1rem 1.75rem #100c2477,inset 0 0 0 2px #f5ddab80}
+.draw-face{display:block;width:100%;height:auto;transform-origin:center;transition-property:transform;transition-timing-function:cubic-bezier(.12,.66,.06,1);transition-duration:0ms}
+.draw-face text{fill:#271c30;font-weight:830;pointer-events:none}
+.draw-slice{stroke:#31203b;stroke-width:1.25;stroke-linejoin:round}
+.draw-hub{position:absolute;z-index:1;display:grid;place-items:center;width:16%;aspect-ratio:1;border-radius:50%;color:#432843;background:var(--accent);border:clamp(3px,.7vw,6px) solid #492d4f;font-size:clamp(1.1rem,4vw,2.5rem);box-shadow:0 .2rem .55rem #252038a0}
+.draw-pointer{position:absolute;z-index:2;top:-2.3%;left:50%;transform:translateX(-50%);width:9%;height:13%;background:#fff5da;clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 2px 4px #331633)}
+.draw-panel{min-width:0;padding:.3rem 0}
+.draw-kicker{margin:0 0 .55rem;color:var(--accent);font-weight:850;letter-spacing:.11em;font-size:.84rem;text-transform:uppercase}
+.draw-result{background:#21162a62;border:1px solid #fff5;border-radius:1rem;padding:clamp(.62rem,2vw,1.1rem);min-height:5rem;display:grid;align-content:center;gap:.25rem}
+.draw-result span{color:var(--accent);font-weight:850;font-size:.75rem;letter-spacing:.11em}
+.draw-result h3{margin:0;font-weight:920;font-size:clamp(1.2rem,3.9vw,2.85rem);line-height:1.12;letter-spacing:-.036em;overflow-wrap:anywhere;text-wrap:balance}
+.draw-controls{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.65rem}
+.draw-stage :is(.draw-spin,.draw-secondary){min-height:44px;touch-action:manipulation}
+.draw-stage .draw-spin{background:var(--accent);color:var(--ink);font-size:1.04rem;border:0;font-weight:850;box-shadow:0 .24rem #24152770}
+.draw-stage .draw-secondary{background:#281d3285;color:white;border:1px solid #ffffff69}
+.draw-stage :is(button,summary):focus-visible,.draw-top button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.draw-meta{font-size:.87rem;margin:.65rem 0 0;color:#fff}
+.draw-list{margin:1rem 0 0;padding:.62rem .8rem;border:1px solid #fff5;border-radius:.8rem;background:#18132757}
+.draw-list summary{cursor:pointer;color:var(--accent);font-weight:800}
+.draw-list ol{columns:2;column-gap:1.9rem;margin:.65rem 0 .15rem;padding-left:1.55rem}
+.draw-list li{padding:.2rem;break-inside:avoid;overflow-wrap:anywhere}
+.draw-list li.is-winner{font-weight:900;color:var(--accent)}
+@media(max-width:640px){.draw-deck{grid-template-columns:minmax(0,1fr);gap:.6rem}.draw-frame{width:min(100%,18rem)}.draw-panel{padding:0}.draw-result{min-height:4rem}.draw-top h3{font-size:.95rem}.draw-top button{font-size:.78rem;padding:.3rem .48rem}.draw-list{margin-top:.65rem}}

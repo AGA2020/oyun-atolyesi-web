@@ -3,6 +3,7 @@ import {specialTypes,examples,modeHelp,createSpecial,renderSpecial} from './extr
 import {stopMole} from './mole.js?v=arena1';
 import {createMatch,renderMatch} from './match.js?v=match1';
 import {createQuiz,renderQuiz} from './quiz.js?v=quiz1';
+import {createWheel,renderWheel,stopWheel} from './wheel.js?v=wheel1';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
@@ -32,7 +33,7 @@ function chips(){
  $('hint').textContent=modeHelp(type);
  $('rows').placeholder=printRows(examples[type].slice(0,2),type);
 }
-function edit(){stopMole(run?.special);run=null;delete document.body.dataset.playing;$('game').hidden=true;$('editor').hidden=false;$('play').hidden=false}
+function edit(){stopMole(run?.special);stopWheel(run?.wheel);run=null;delete document.body.dataset.playing;$('game').hidden=true;$('editor').hidden=false;$('play').hidden=false}
 function load(g){
  edit();active=g?.id??null;type=g?.type??'quiz';theme=g?.theme??'forest';
  $('title').value=g?.title??'';$('rows').value=g?printRows(g.rows,type):'';
@@ -99,9 +100,9 @@ applyImport.onclick=()=>{
 };
 $('play').onclick=()=>editAction(()=>start(draft()));
 function start(g){
- stopMole(run?.special);
- if(['mole','match','quiz'].includes(g.type))document.body.dataset.playing=g.type;else delete document.body.dataset.playing;
- run={g,index:0,flip:false,quiz:g.type==='quiz'?createQuiz(g.rows):null,match:g.type==='match'?createMatch(g.rows):null,special:specialTypes.has(g.type)?createSpecial(g):null};
+ stopMole(run?.special);stopWheel(run?.wheel);
+ if(['mole','match','quiz','wheel'].includes(g.type))document.body.dataset.playing=g.type;else delete document.body.dataset.playing;
+ run={g,index:0,flip:false,wheel:g.type==='wheel'?createWheel(g.rows):null,quiz:g.type==='quiz'?createQuiz(g.rows):null,match:g.type==='match'?createMatch(g.rows):null,special:specialTypes.has(g.type)?createSpecial(g):null};
  prepare();$('editor').hidden=true;$('play').hidden=true;$('game').hidden=false;render();$('runTitle').focus();
 }
 function prepare(){run.flip=false}
@@ -110,7 +111,9 @@ function render(){
  if(g.type==='mole')top.classList.add('mole-top');
  if(g.type==='match')top.classList.add('match-top');
  if(g.type==='quiz')top.classList.add('quiz-top');
+ if(g.type==='wheel')top.classList.add('draw-top');
  const box=el('div',undefined,'playbox');box.style.setProperty('--bg',themes[g.theme][1]);box.style.setProperty('--fg',themes[g.theme][2]);root.append(box);
+ if(run.wheel){renderWheel(g,run.wheel,box,{el,button,redraw:render,restart:()=>start(g)});return}
  if(run.quiz){renderQuiz(g,run.quiz,box,{el,button,redraw:render,restart:()=>start(g)});return}
  if(run.match){renderMatch(g,run.match,box,{el,button,redraw:render,restart:()=>start(g)});return}
  if(run.special){renderSpecial(g,run.special,box,{el,button,redraw:render,restart:()=>start(g)});return}
@@ -120,10 +123,7 @@ function render(){
    const flip=button(run.flip?row[1]:row[0],()=>{run.flip=!run.flip;render();$('card')?.focus()},'flashcard');flip.id='card';box.append(flip,el('p','Kartı çevirmek için üzerine dokun.'));
    const controls=el('div',undefined,'tools');const prev=button('Önceki',()=>{run.index--;prepare();render();$('card')?.focus()});prev.disabled=index===0;
    const next=button('Sonraki',()=>{run.index++;prepare();render();$('card')?.focus()});next.disabled=index===g.rows.length-1;controls.append(prev,next);box.append(controls)
- }else{
-   box.append(el('p',`${g.rows.length} seçenek`));const wheel=el('div','✦','wheel');wheel.setAttribute('aria-hidden','true');
-   const result=el('h3','Çarkı çevir');result.setAttribute('role','status');
-   const spin=button('Çevir',()=>{spin.disabled=true;wheel.classList.remove('spin');void wheel.offsetWidth;wheel.classList.add('spin');setTimeout(()=>{result.textContent=g.rows[Math.floor(Math.random()*g.rows.length)][0];spin.disabled=false},matchMedia('(prefers-reduced-motion: reduce)').matches?0:550)},'primary');box.append(wheel,result,spin);
+
  }
 }
 load(games[0]);
