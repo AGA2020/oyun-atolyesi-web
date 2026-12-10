@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 158">
+<defs><linearGradient id="f" x2="0" y2="1"><stop stop-color="#936bb1"/><stop offset="1" stop-color="#493157"/></linearGradient><linearGradient id="m" x2="0" y2="1"><stop stop-color="#f5c8dd"/><stop offset="1" stop-color="#d88cae"/></linearGradient></defs>
+<path d="M33 145c-4-34 4-65 20-81C44 41 57 25 75 30c0-8 8-17 14-21l6 14c8-5 20-9 34-6l-4 15c20 3 27 15 27 27 16 19 23 48 19 84-37 16-101 17-138 2Z" fill="url(#f)" stroke="#302036" stroke-width="6" stroke-linejoin="round"/>
+<path d="M54 72c7-16 16-24 27-28m41-2c12 2 24 10 29 23" fill="none" stroke="#c59ed7" stroke-linecap="round" stroke-width="5" opacity=".5"/>
+<path d="m63 72 20 8-19 5m74-13-20 8 19 5" fill="none" stroke="#302036" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/><path fill="#ffe48e" stroke="#5c3d62" stroke-width="2" d="m43 38 4 7 8 2-6 5 1 8-7-4-7 4 1-8-6-5 8-2zm118-5 4 7 8 2-6 5 1 8-7-4-7 4 1-8-6-5 8-2z"/>
+<path d="M63 107c0-15 18-24 39-24s39 9 39 24-17 26-39 26-39-11-39-26Z" fill="url(#m)" stroke="#633f64" stroke-width="4"/>
+<path d="M82 93c0-7 9-11 20-11s20 4 20 11-9 14-20 14-20-7-20-14Z" fill="#492e4d"/><ellipse cx="96" cy="90" rx="8" ry="3" fill="#dcacd3" opacity=".78"/>
+<path d="M102 107v8m-10 4q10-10 20 0" fill="none" stroke="#55334e" stroke-width="3" stroke-linecap="round"/><path d="M61 102l-15-5m15 11-17 5m97-11 15-5m-15 11 17 5" fill="none" stroke="#55334e" stroke-width="3" stroke-linecap="round"/>
+<path d="M43 131c-13-12-30-5-33 5s12 17 29 15l8-3m109-17c13-12 30-5 33 5s-12 17-29 15l-8-3" fill="#f0b2cf" stroke="#4d3149" stroke-width="4" stroke-linecap="round"/>
+<path d="m18 136 7 4m2-8 6 5m147-1-7 4m-2-8-6 5" stroke="#ae7497" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+</svg>

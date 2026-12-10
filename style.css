@@ -120,12 +120,21 @@ body[data-playing=match] .work{background:none;border:0;padding:0}
 @media(max-width:430px){.match-top button{min-height:44px;font-size:.76rem;padding:.36rem .45rem}.match-top h3{font-size:.9rem}.match-orbit{margin-right:.38rem}.match-stage .match-card{gap:.23rem}.match-badge{font-size:.66rem;padding:.16rem .22rem}.match-feedback{line-height:1.2}}
 @media(prefers-reduced-motion:reduce){.match-stage .match-card{animation:none;transition:none}}
 
-/* Mole impacts are shown where the player tapped, not only below the field. */
+/* Keep the struck character in its original hole until its reaction finishes. */
 .mole-hole .mole-target{min-height:3.8rem;min-width:44px;cursor:pointer}
 .mole-target .mole-mascot,.mole-target .mole-label{pointer-events:none}
-.mole-impact{position:absolute;z-index:2;left:50%;top:35%;transform:translate(-50%,-50%);white-space:nowrap;border-radius:999px;border:2px solid #fff9;
- padding:.26rem .46rem;font-size:clamp(.84rem,2.8vw,1.32rem);font-weight:900;line-height:1.1;color:#133724;background:#c8ffbe;box-shadow:0 .19rem .42rem #0006;
- animation:mole-hit-pop .32s ease-out}
-.mole-impact[data-hit=bad]{color:#571623;background:#ffe2de}
-@keyframes mole-hit-pop{from{opacity:.45;transform:translate(-50%,-17%) scale(.68)}55%{opacity:1;transform:translate(-50%,-57%) scale(1.16)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-@media(prefers-reduced-motion:reduce){.mole-impact{animation:none}}
+.mole-hole .mole-target.mole-reaction{pointer-events:none;cursor:default;transform-origin:50% 90%;animation:mole-bonk .47s ease-out both}
+.mole-hole .mole-target.mole-reaction[data-hit=bad]{animation-name:mole-startled}
+@keyframes mole-bonk{
+ 0%{transform:translateY(.18rem) scale(1.17,.68) rotate(-8deg)}
+ 26%{transform:translateY(-.25rem) scale(.92,1.07) rotate(5deg)}
+ 52%{transform:translateY(0) scale(1,.94) rotate(-4deg);opacity:1;clip-path:inset(-20% -20% 0)}
+ 100%{transform:translateY(75%) scale(.84,.63);clip-path:inset(-20% -20% 100%);opacity:0}
+}
+@keyframes mole-startled{
+ 0%{transform:translateX(-13%) scale(.94,1.11) rotate(-14deg)}
+ 20%{transform:translateX(11%) rotate(12deg)}
+ 42%{transform:translateX(-6%) rotate(-7deg);opacity:1;clip-path:inset(-20% -20% 0)}
+ 100%{transform:translateY(85%) scale(.82,.94);clip-path:inset(-20% -20% 100%);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.mole-hole .mole-target.mole-reaction,.mole-hole .mole-target.mole-reaction[data-hit=bad]{animation:none}}

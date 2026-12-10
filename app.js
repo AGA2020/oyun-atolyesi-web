@@ -1,6 +1,6 @@
 import {types,themes,checkedGame,parseRows,printRows,parseImport,choiceTypes} from './model.js';
 import {examples,modeHelp} from './extra-games.js?v=puzzles1';
-import {createMole,renderMole,stopMole} from './mole.js?v=hit1';
+import {createMole,renderMole,stopMole} from './mole.js?v=bonk1';
 import {createMatch,renderMatch} from './match.js?v=match1';
 import {createQuiz,createTruth,renderQuiz} from './quiz.js?v=cards1';
 import {createDeck,renderDeck} from './deck.js?v=cards1';

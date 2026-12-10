@@ -5,9 +5,10 @@ const worlds={
  forest:['Yosunlu Orman','✿'],night:['Ay Bahçesi','☾'],sun:['Güneşli Vadi','☀'],
  berry:['Meyve Tarlası','✿'],ocean:['Mercan Koyu','≈']
 };
-function portrait(el){
+const faces={normal:'mole-mascot.svg',bonk:'mole-bonk.svg',startled:'mole-startled.svg'};
+function portrait(el,face='normal'){
  const img=el('img',undefined,'mole-mascot');
- img.src=new URL('./mole-mascot.svg',import.meta.url).href;
+ img.src=new URL(faces[face],import.meta.url).href;
  img.alt='';img.decoding='async';img.draggable=false;return img;
 }
 function metric(el,label,value){
@@ -66,7 +67,7 @@ export function strikeMole(state,rows,expected,now=Date.now(),random=Math.random
  if(overdue(state,now)){state.phase='time';return true}
  const hole=state.hole,oldIndex=state.index;
  const correct=hitMole(state,rows,random);
- state.impact={hole,correct,oldIndex,until:now+hitPause};
+ state.impact={hole,correct,oldIndex,text:expected.text,until:now+hitPause};
  state.nextAt=state.impact.until+stay(state);
  return true;
 }
@@ -131,8 +132,10 @@ export function renderMole(g,st,box,{el,button,redraw,restart}){
  for(let i=0;i<holes;i++){
    const hole=el('div',undefined,'mole-hole');
    if(st.impact?.hole===i){
-     const impact=el('span',st.impact.correct?'✓ +1':'× Yanlış','mole-impact');
-     impact.dataset.hit=st.impact.correct?'good':'bad';impact.setAttribute('aria-hidden','true');hole.append(impact);
+     const impact=el('span',undefined,'mole-target mole-reaction');
+     impact.dataset.hit=st.impact.correct?'good':'bad';impact.setAttribute('aria-hidden','true');
+     impact.append(portrait(el,st.impact.correct?'bonk':'startled'),el('span',st.impact.text,'mole-label'));
+     hole.append(impact);
    }else if(!st.impact&&i===st.hole){
      const expected=st.current;
      const strike=()=>{if(strikeMole(st,g.rows,expected))refresh('mole-target')};
