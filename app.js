@@ -1,6 +1,7 @@
 import {types,themes,checkedGame,parseRows,printRows,parseImport,shuffle,choiceTypes} from './model.js';
 import {specialTypes,examples,modeHelp,createSpecial,renderSpecial} from './extra-games.js?v=arena1';
 import {stopMole} from './mole.js?v=arena1';
+import {createMatch,renderMatch} from './match.js?v=match1';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
@@ -98,15 +99,17 @@ applyImport.onclick=()=>{
 $('play').onclick=()=>editAction(()=>start(draft()));
 function start(g){
  stopMole(run?.special);
- if(g.type==='mole')document.body.dataset.playing='mole';else delete document.body.dataset.playing;
- run={g,index:0,score:0,flip:false,matched:new Set(),pick:null,feedback:'',left:shuffle(g.rows.map((_,i)=>i)),right:shuffle(g.rows.map((_,i)=>i)),choices:[],special:specialTypes.has(g.type)?createSpecial(g):null};
+ if(g.type==='mole'||g.type==='match')document.body.dataset.playing=g.type;else delete document.body.dataset.playing;
+ run={g,index:0,score:0,flip:false,feedback:'',match:g.type==='match'?createMatch(g.rows):null,choices:[],special:specialTypes.has(g.type)?createSpecial(g):null};
  prepare();$('editor').hidden=true;$('play').hidden=true;$('game').hidden=false;render();$('runTitle').focus();
 }
 function prepare(){const {g,index}=run;const row=g.rows[index];run.choices=row?shuffle(row.slice(1).map((text,i)=>({text,correct:i===0}))):[];run.answer=null;run.flip=false;run.feedback=''}
 function render(){
- const {g,index}=run,root=$('game');root.replaceChildren();const top=el('div',undefined,'workhead'),h=el('h3',g.title);h.id='runTitle';h.tabIndex=-1;top.append(h,button('Düzenlemeye dön',edit));root.append(top);
+ const {g,index}=run,root=$('game');root.replaceChildren();const top=el('div',undefined,'workhead'),h=el('h3',g.title);h.id='runTitle';h.tabIndex=-1;top.append(h,button('Düzenlemeye dön',()=>{edit();$('play').focus()}));root.append(top);
  if(g.type==='mole')top.classList.add('mole-top');
+ if(g.type==='match')top.classList.add('match-top');
  const box=el('div',undefined,'playbox');box.style.setProperty('--bg',themes[g.theme][1]);box.style.setProperty('--fg',themes[g.theme][2]);root.append(box);
+ if(run.match){renderMatch(g,run.match,box,{el,button,redraw:render,restart:()=>start(g)});return}
  if(run.special){renderSpecial(g,run.special,box,{el,button,redraw:render,restart:()=>start(g)});return}
  const row=g.rows[index], retry=()=>box.append(button('Yeniden oyna',()=>start(g),'primary'));
  if(g.type==='quiz'){
@@ -120,17 +123,6 @@ function render(){
    const flip=button(run.flip?row[1]:row[0],()=>{run.flip=!run.flip;render();$('card')?.focus()},'flashcard');flip.id='card';box.append(flip,el('p','Kartı çevirmek için üzerine dokun.'));
    const controls=el('div',undefined,'tools');const prev=button('Önceki',()=>{run.index--;prepare();render();$('card')?.focus()});prev.disabled=index===0;
    const next=button('Sonraki',()=>{run.index++;prepare();render();$('card')?.focus()});next.disabled=index===g.rows.length-1;controls.append(prev,next);box.append(controls)
- }else if(g.type==='match'){
-   box.append(el('p',`${run.matched.size} / ${g.rows.length} eşleşme`));
-   if(run.matched.size===g.rows.length){box.append(el('h3','Hepsi eşleşti!'));retry();return}
-   const grid=el('div',undefined,'pairs');for(const side of ['left','right']){
-     const col=el('div');const head=el('b',side==='left'?'Sorular':'Cevaplar');col.append(head);
-     for(const i of run[side]){const b=button(g.rows[i][side==='left'?0:1],()=>{
-       if(!run.pick||run.pick.side===side){run.pick={side,i};run.feedback=''}
-       else{const a=run.pick;const l=side==='left'?i:a.i,r=side==='right'?i:a.i;if(g.rows[l][1]===g.rows[r][1]){run.matched.add(l);(run.matchedRight??=new Set()).add(r);run.feedback='Doğru eşleşme!'}else run.feedback='Tekrar dene.';run.pick=null}
-       render();document.getElementById(b.id)?.focus()
-     });b.id=`pair-${side}-${i}`;b.disabled=(side==='left'?run.matched:run.matchedRight)?.has(i)??false;b.setAttribute('aria-pressed',String(run.pick?.side===side&&run.pick?.i===i));col.append(b)}grid.append(col);
-   }box.append(grid);const p=el('p',run.feedback);p.setAttribute('role','status');box.append(p)
  }else{
    box.append(el('p',`${g.rows.length} seçenek`));const wheel=el('div','✦','wheel');wheel.setAttribute('aria-hidden','true');
    const result=el('h3','Çarkı çevir');result.setAttribute('role','status');
