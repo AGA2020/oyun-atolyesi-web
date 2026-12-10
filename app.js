@@ -7,6 +7,7 @@ import {createDeck,renderDeck} from './deck.js?v=cards1';
 import {createWheel,renderWheel,stopWheel} from './wheel.js?v=wheel1';
 import {createBoxes,renderBoxes} from './box.js?v=box1';
 import {createOrder,createSort,renderOrder,renderSort} from './puzzles.js?v=puzzles1';
+import {renderMenu} from './menu.js?v=menu1';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
@@ -22,6 +23,7 @@ function fingerprint(){return JSON.stringify([$('title').value,$('rows').value,t
 function canMove(){return fingerprint()===initial||window.confirm('Kaydedilmemiş düzenlemeler var. Devam edilsin mi?')}
 function list(){
   $('games').replaceChildren(...games.map(g=>{const b=button(g.title,()=>{if(g.id===active||canMove())load(g)});b.setAttribute('aria-current',String(g.id===active));b.title=types[g.type];return b}));
+  renderMenu({doc:document,el,button,games,play:(g,focusId)=>start(g,'home',focusId)});
 }
 function chips(){
  for(const [target,options,chosen,set] of [['types',types,type,t=>{
@@ -36,7 +38,28 @@ function chips(){
  $('hint').textContent=modeHelp(type);
  $('rows').placeholder=printRows(examples[type].slice(0,2),type);
 }
-function edit(){stopMole(run?.mole);stopWheel(run?.wheel);run=null;delete document.body.dataset.playing;$('game').hidden=true;$('editor').hidden=false;$('play').hidden=false}
+function setView(view){
+ document.body.dataset.view=view;
+ $('home').hidden=view!=='home';
+ $('workspace').hidden=view==='home';
+ $('navHome').hidden=view!=='editor';
+ $('navEditor').hidden=view!=='home';
+}
+function showHome(focusId,restoreY){
+ edit();setView('home');
+ if(focusId){
+   ($(focusId)||$('menuTitle')).focus({preventScroll:Number.isFinite(restoreY)});
+   if(Number.isFinite(restoreY))window.scrollTo(0,restoreY);
+ }
+}
+function showEditor(){
+ edit();$('workTitle').tabIndex=-1;$('workTitle').focus();
+}
+$('navHome').onclick=()=>showHome('menuTitle');
+$('navEditor').onclick=showEditor;
+$('menuImport').onclick=()=>{showEditor();$('import').click()};
+document.querySelector('.brand').addEventListener('click',e=>{if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();showHome('menuTitle')});
+function edit(){stopMole(run?.mole);stopWheel(run?.wheel);run=null;delete document.body.dataset.playing;setView('editor');$('game').hidden=true;$('editor').hidden=false;$('play').hidden=false}
 function load(g){
  edit();active=g?.id??null;type=g?.type??'quiz';theme=g?.theme??'forest';
  $('title').value=g?.title??'';$('rows').value=g?printRows(g.rows,type):'';
@@ -102,14 +125,14 @@ applyImport.onclick=()=>{
  }catch(e){$('importError').textContent=e.message}
 };
 $('play').onclick=()=>editAction(()=>start(draft()));
-function start(g){
+function start(g,origin='editor',focusId=null,restoreY=window.scrollY){
  stopMole(run?.mole);stopWheel(run?.wheel);
- document.body.dataset.playing=g.type;
- run={g,order:g.type==='order'?createOrder(g.rows):null,sort:g.type==='sort'?createSort(g.rows):null,deck:g.type==='flash'?createDeck(g.rows):null,boxes:g.type==='box'?createBoxes(g.rows):null,wheel:g.type==='wheel'?createWheel(g.rows):null,quiz:g.type==='quiz'?createQuiz(g.rows):g.type==='tf'?createTruth(g.rows):null,match:g.type==='match'?createMatch(g.rows):null,mole:g.type==='mole'?createMole():null};
- $('editor').hidden=true;$('play').hidden=true;$('game').hidden=false;render();$('runTitle').focus();
+ document.body.dataset.playing=g.type;setView('game');
+ run={g,origin,focusId,restoreY,order:g.type==='order'?createOrder(g.rows):null,sort:g.type==='sort'?createSort(g.rows):null,deck:g.type==='flash'?createDeck(g.rows):null,boxes:g.type==='box'?createBoxes(g.rows):null,wheel:g.type==='wheel'?createWheel(g.rows):null,quiz:g.type==='quiz'?createQuiz(g.rows):g.type==='tf'?createTruth(g.rows):null,match:g.type==='match'?createMatch(g.rows):null,mole:g.type==='mole'?createMole():null};
+ $('editor').hidden=true;$('play').hidden=true;$('game').hidden=false;render();$('runTitle').focus({preventScroll:true});window.scrollTo(0,0);
 }
 function render(){
- const {g}=run,root=$('game');root.replaceChildren();const top=el('div',undefined,'workhead'),h=el('h3',g.title);h.id='runTitle';h.tabIndex=-1;top.append(h,button('Düzenlemeye dön',()=>{edit();$('play').focus()}));root.append(top);
+ const {g,origin,focusId,restoreY}=run,root=$('game');root.replaceChildren();const top=el('div',undefined,'workhead'),h=el('h3',g.title);h.id='runTitle';h.tabIndex=-1;top.append(h,origin==='home'?button('‹ Oyunlara dön',()=>showHome(focusId,restoreY)):button('Düzenlemeye dön',()=>{edit();$('play').focus()}));root.append(top);
  if(g.type==='mole')top.classList.add('mole-top');
  if(g.type==='match')top.classList.add('match-top');
  if(g.type==='quiz'||g.type==='tf')top.classList.add('quiz-top');
@@ -118,7 +141,7 @@ function render(){
  if(g.type==='box')top.classList.add('vault-top');
  if(g.type==='order'||g.type==='sort')top.classList.add('puzzle-top');
  const box=el('div',undefined,'playbox');box.style.setProperty('--bg',themes[g.theme][1]);box.style.setProperty('--fg',themes[g.theme][2]);root.append(box);
- const ui={el,button,redraw:render,restart:()=>start(g)};
+ const ui={el,button,redraw:render,restart:()=>start(g,origin,focusId,restoreY)};
  if(run.order)return renderOrder(g,run.order,box,ui);
  if(run.sort)return renderSort(g,run.sort,box,ui);
  if(run.deck)return renderDeck(g,run.deck,box,ui);
@@ -129,3 +152,4 @@ function render(){
  if(run.mole)return renderMole(g,run.mole,box,ui);
 }
 load(games[0]);
+showHome();
