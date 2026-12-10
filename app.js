@@ -1,8 +1,9 @@
 import {types,themes,checkedGame,parseRows,printRows,parseImport,choiceTypes} from './model.js';
-import {specialTypes,examples,modeHelp,createSpecial,renderSpecial} from './extra-games.js?v=box1';
+import {specialTypes,examples,modeHelp,createSpecial,renderSpecial} from './extra-games.js?v=cards1';
 import {stopMole} from './mole.js?v=arena1';
 import {createMatch,renderMatch} from './match.js?v=match1';
-import {createQuiz,renderQuiz} from './quiz.js?v=quiz1';
+import {createQuiz,createTruth,renderQuiz} from './quiz.js?v=cards1';
+import {createDeck,renderDeck} from './deck.js?v=cards1';
 import {createWheel,renderWheel,stopWheel} from './wheel.js?v=wheel1';
 import {createBoxes,renderBoxes} from './box.js?v=box1';
 const $=id=>document.getElementById(id);
@@ -102,31 +103,25 @@ applyImport.onclick=()=>{
 $('play').onclick=()=>editAction(()=>start(draft()));
 function start(g){
  stopMole(run?.special);stopWheel(run?.wheel);
- if(['mole','match','quiz','wheel','box'].includes(g.type))document.body.dataset.playing=g.type;else delete document.body.dataset.playing;
- run={g,index:0,flip:false,boxes:g.type==='box'?createBoxes(g.rows):null,wheel:g.type==='wheel'?createWheel(g.rows):null,quiz:g.type==='quiz'?createQuiz(g.rows):null,match:g.type==='match'?createMatch(g.rows):null,special:specialTypes.has(g.type)?createSpecial(g):null};
- prepare();$('editor').hidden=true;$('play').hidden=true;$('game').hidden=false;render();$('runTitle').focus();
+ if(['mole','match','quiz','wheel','box','flash','tf'].includes(g.type))document.body.dataset.playing=g.type;else delete document.body.dataset.playing;
+ run={g,deck:g.type==='flash'?createDeck(g.rows):null,boxes:g.type==='box'?createBoxes(g.rows):null,wheel:g.type==='wheel'?createWheel(g.rows):null,quiz:g.type==='quiz'?createQuiz(g.rows):g.type==='tf'?createTruth(g.rows):null,match:g.type==='match'?createMatch(g.rows):null,special:specialTypes.has(g.type)?createSpecial(g):null};
+ $('editor').hidden=true;$('play').hidden=true;$('game').hidden=false;render();$('runTitle').focus();
 }
-function prepare(){run.flip=false}
 function render(){
- const {g,index}=run,root=$('game');root.replaceChildren();const top=el('div',undefined,'workhead'),h=el('h3',g.title);h.id='runTitle';h.tabIndex=-1;top.append(h,button('Düzenlemeye dön',()=>{edit();$('play').focus()}));root.append(top);
+ const {g}=run,root=$('game');root.replaceChildren();const top=el('div',undefined,'workhead'),h=el('h3',g.title);h.id='runTitle';h.tabIndex=-1;top.append(h,button('Düzenlemeye dön',()=>{edit();$('play').focus()}));root.append(top);
  if(g.type==='mole')top.classList.add('mole-top');
  if(g.type==='match')top.classList.add('match-top');
- if(g.type==='quiz')top.classList.add('quiz-top');
+ if(g.type==='quiz'||g.type==='tf')top.classList.add('quiz-top');
+ if(g.type==='flash')top.classList.add('study-top');
  if(g.type==='wheel')top.classList.add('draw-top');
  if(g.type==='box')top.classList.add('vault-top');
  const box=el('div',undefined,'playbox');box.style.setProperty('--bg',themes[g.theme][1]);box.style.setProperty('--fg',themes[g.theme][2]);root.append(box);
+ if(run.deck){renderDeck(g,run.deck,box,{el,button,redraw:render});return}
  if(run.boxes){renderBoxes(g,run.boxes,box,{el,button,redraw:render,restart:()=>start(g)});return}
  if(run.wheel){renderWheel(g,run.wheel,box,{el,button,redraw:render,restart:()=>start(g)});return}
  if(run.quiz){renderQuiz(g,run.quiz,box,{el,button,redraw:render,restart:()=>start(g)});return}
  if(run.match){renderMatch(g,run.match,box,{el,button,redraw:render,restart:()=>start(g)});return}
  if(run.special){renderSpecial(g,run.special,box,{el,button,redraw:render,restart:()=>start(g)});return}
- const row=g.rows[index];
- if(g.type==='flash'){
-   box.append(el('p',`Kart ${index+1} / ${g.rows.length}`));
-   const flip=button(run.flip?row[1]:row[0],()=>{run.flip=!run.flip;render();$('card')?.focus()},'flashcard');flip.id='card';box.append(flip,el('p','Kartı çevirmek için üzerine dokun.'));
-   const controls=el('div',undefined,'tools');const prev=button('Önceki',()=>{run.index--;prepare();render();$('card')?.focus()});prev.disabled=index===0;
-   const next=button('Sonraki',()=>{run.index++;prepare();render();$('card')?.focus()});next.disabled=index===g.rows.length-1;controls.append(prev,next);box.append(controls)
 
- }
 }
 load(games[0]);

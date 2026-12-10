@@ -6,6 +6,12 @@ export function createQuiz(rows,rng=Math.random){
  }));
  return {items,index:0,score:0,answers:[]};
 }
+export function createTruth(rows,rng=Math.random){
+ const items=shuffle(rows,rng).map(([prompt,answer])=>({
+   prompt,choices:['Doğru','Yanlış'].map(text=>({text,correct:text===answer}))
+ }));
+ return {items,index:0,score:0,answers:[]};
+}
 export function answerQuiz(state,index){
  const question=state.items[state.index];
  if(!Number.isInteger(index)||!question?.choices[index]||state.answers.length!==state.index)return null;
@@ -22,15 +28,15 @@ export function nextQuiz(state){
 
 const symbols={forest:'✿',night:'✦',sun:'☀',berry:'✧',ocean:'≈'};
 export function renderQuiz(g,state,stage,{el,button,redraw,restart}){
- stage.className='quiz-stage';stage.dataset.theme=g.theme;
+ const truth=g.type==='tf';stage.className=truth?'quiz-stage truth-stage':'quiz-stage';stage.dataset.theme=g.theme;
  const total=state.items.length, question=state.items[state.index];
  const answered=state.answers.length, complete=!question, picked=state.answers[state.index];
- const hud=el('div',undefined,'quiz-hud'), label=el('span','●  BİLGİ YARIŞMASI','quiz-brand'), score=el('b',`${state.score} doğru`,'quiz-score');
+ const hud=el('div',undefined,'quiz-hud'), label=el('span',truth?'●  DOĞRU / YANLIŞ':'●  BİLGİ YARIŞMASI','quiz-brand'), score=el('b',`${state.score} doğru`,'quiz-score');
  const meter=el('progress');meter.max=total;meter.value=answered;meter.setAttribute('aria-label','Cevaplanan sorular');
  hud.append(label,meter,score);stage.append(hud);
  const board=el('div',undefined,'quiz-board'), copy=el('div'), ornament=el('div',symbols[g.theme]??'✦','quiz-ornament');
  ornament.setAttribute('aria-hidden','true');
- const kicker=el('p',complete?'YARIŞMA SONUCU':`SORU ${state.index+1} / ${total}`,'quiz-kicker');
+ const kicker=el('p',complete?'YARIŞMA SONUCU':`${truth?'İFADE':'SORU'} ${state.index+1} / ${total}`,'quiz-kicker');
  const heading=el('h3',complete?`${state.score} / ${total} doğru`:question.prompt,'quiz-question');
  heading.id='quiz-question';heading.tabIndex=-1;
  copy.append(kicker,heading);
@@ -57,21 +63,22 @@ export function renderQuiz(g,state,stage,{el,button,redraw,restart}){
      redraw();document.getElementById('quiz-next')?.focus({preventScroll:true});
    },'quiz-option');
    b.disabled=picked!==undefined;
+   if(truth)b.dataset.truth=String(i===0);
    if(picked!==undefined&&(i===picked||choice.correct)){
      b.dataset.result=choice.correct?'correct':'wrong';
      b.setAttribute('aria-label',`${choice.text}, ${choice.correct?'doğru cevap':'yanlış seçim'}`);
    }
-   const key=el('span',b.dataset.result==='correct'?'✓':b.dataset.result==='wrong'?'×':i<26?String.fromCharCode(65+i):String(i+1),'quiz-key');
+   const key=el('span',b.dataset.result==='correct'?'✓':b.dataset.result==='wrong'?'×':truth?(i===0?'✓':'×'):i<26?String.fromCharCode(65+i):String(i+1),'quiz-key');
    key.setAttribute('aria-hidden','true');b.append(key,el('span',choice.text,'quiz-option-text'));options.append(b);
  }
  stage.append(options);
  const foot=el('div',undefined,'quiz-foot');
- if(picked===undefined)foot.append(el('p','Bir cevap seç.','quiz-theme'));
+ if(picked===undefined)foot.append(el('p',truth?'Bu ifade doğru mu, yanlış mı?':'Bir cevap seç.','quiz-theme'));
  else{
    const correct=question.choices[picked].correct;
    const feedback=el('p',correct?'Doğru!':`Doğru cevap: ${question.choices.find(c=>c.correct).text}`,'quiz-feedback');
    feedback.dataset.result=correct?'correct':'wrong';feedback.setAttribute('role','status');
-   const next=button(state.index+1===total?'Sonucu gör':'Sonraki soru',()=>{
+   const next=button(state.index+1===total?'Sonucu gör':truth?'Sonraki ifade':'Sonraki soru',()=>{
      if(!nextQuiz(state))return;
      redraw();document.getElementById('quiz-question')?.focus();
    },'quiz-next');

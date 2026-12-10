@@ -1,7 +1,7 @@
 import {groupLabels,scrambledSentence,sentenceWords,shuffle} from './model.js';
 import {createMole,renderMole} from './mole.js?v=arena1';
 
-export const specialTypes = new Set(['order','sort','tf','mole']);
+export const specialTypes = new Set(['order','sort','mole']);
 export const examples = {
  quiz:[['Türkiye’nin başkenti?','Ankara','İzmir','Bursa'],['Bir hafta kaç gün?','7','5','9']],
  flash:[['Fotosentez','Bitkilerin ışık enerjisiyle besin üretmesi.'],['Buharlaşma','Sıvının gaz hâline geçmesi.']],
@@ -70,7 +70,7 @@ export function renderSpecial(g,st,box,{el,button,redraw,restart}){
    box.append(controls);return;
  }
  box.append(el('h3',row[0]));
- const opts=g.type==='sort'?groupLabels(g.rows):['Doğru','Yanlış'];
+ const opts=groupLabels(g.rows);
  const choices=el('div',undefined,'answers');
  for(const label of opts){
    const answer=button(label,()=>{st.marked=label===row[1];if(st.marked)st.score++;redraw();box.ownerDocument.getElementById('mode-next')?.focus()});
