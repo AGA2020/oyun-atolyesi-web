@@ -1,3 +1,4 @@
+import {libraryKey,openLibrary} from './library.js?v=save1';
 import {types,themes,checkedGame,parseRows,printRows,parseImport,choiceTypes} from './model.js';
 import {examples,modeHelp} from './extra-games.js?v=compact1';
 import {createMole,renderMole,stopMole} from './mole.js?v=bonk1';
@@ -11,18 +12,29 @@ import {renderMenu} from './menu.js?v=compact1';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
-const key='oyun-atolyesi-v1';
 const demo={id:'demo',title:'Isınma turu',type:'quiz',theme:'forest',rows:[['Türkiye’nin başkenti?','Ankara','İstanbul','İzmir'],['Bir hafta kaç gün?','7','5','10'],['İlkbahardan sonra hangi mevsim gelir?','Yaz','Sonbahar','Kış']]};
-let games;
-try{const raw=JSON.parse(localStorage.getItem(key)||'null');games=Array.isArray(raw)?raw.flatMap(g=>{try{return [{...checkedGame(g),id:g.id}]}catch{return []}}):[demo]}catch{games=[demo]}
-let active=null, type='quiz',theme='forest', initial='',run=null;
+const library=openLibrary({getItem:key=>localStorage.getItem(key),setItem:(key,val)=>localStorage.setItem(key,val)},navigator.locks,[demo]);
+let games=[],initialReadError='';
+try{games=library.read()}catch(e){initialReadError=e.message}
+let active=null, original=null, type='quiz',theme='forest', initial='',run=null,writing=false;
 const uid=()=>crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 const status=s=>$('notice').textContent=s;
-function saveList(next){localStorage.setItem(key,JSON.stringify(next));games=next;list()}
+function refreshLibrary(){
+  try{games=library.read();list()}catch(e){status(e.message)}
+}
+async function writeLibrary(action){
+  if(writing)return false;
+  writing=true;
+  try{games=await action();return true;}finally{writing=false;}
+}
+window.addEventListener('storage',e=>{
+  if(e.storageArea===localStorage&&(e.key===libraryKey||e.key===null))refreshLibrary();
+});
+window.addEventListener('pageshow',e=>{if(e.persisted)refreshLibrary()});
 function fingerprint(){return JSON.stringify([$('title').value,$('rows').value,type,theme])}
 function canMove(){return fingerprint()===initial||window.confirm('Kaydedilmemiş düzenlemeler var. Devam edilsin mi?')}
 function list(){
-  $('games').replaceChildren(...games.map(g=>{const b=button(g.title,()=>{if(g.id===active||canMove())load(g)});b.setAttribute('aria-current',String(g.id===active));b.title=types[g.type];return b}));
+  $('games').replaceChildren(...games.map(g=>{const b=button(g.title,()=>{if(canMove())load(g)});b.setAttribute('aria-current',String(g.id===active));b.title=types[g.type];return b}));
   renderMenu({doc:document,el,button,games,play:(g,focusId)=>start(g,'home',focusId)});
 }
 function chips(){
@@ -61,7 +73,7 @@ $('menuImport').onclick=()=>{showEditor();$('import').click()};
 document.querySelector('.brand').addEventListener('click',e=>{if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();showHome('menuTitle')});
 function edit(){stopMole(run?.mole);stopWheel(run?.wheel);run=null;delete document.body.dataset.playing;setView('editor');$('game').hidden=true;$('editor').hidden=false;$('play').hidden=false}
 function load(g){
- edit();active=g?.id??null;type=g?.type??'quiz';theme=g?.theme??'forest';
+ edit();original=g??null;active=g?.id??null;type=g?.type??'quiz';theme=g?.theme??'forest';
  $('title').value=g?.title??'';$('rows').value=g?printRows(g.rows,type):'';
  $('editError').textContent='';$('remove').hidden=!active;chips();list();initial=fingerprint();
 }
@@ -72,12 +84,31 @@ $('sample').onclick=()=>{
  status('Örnek hazır.');
 };
 function draft(){return checkedGame({title:$('title').value,type,theme,rows:parseRows($('rows').value,type)})}
-function editAction(fn){$('editError').textContent='';try{fn()}catch(e){$('editError').textContent=e.message}}
-$('editor').onsubmit=e=>{e.preventDefault();editAction(()=>{const g={...draft(),id:active??uid()};saveList(active?games.map(x=>x.id===active?g:x):[...games,g]);load(g);status('Oyun kaydedildi.')})};
+async function editAction(fn){$('editError').textContent='';try{await fn()}catch(e){$('editError').textContent=e.message}}
+$('editor').onsubmit=e=>{e.preventDefault();if(writing)return;editAction(async()=>{
+ const before=fingerprint(),base=original,view=document.body.dataset.view;
+ const g={...draft(),id:active??uid()};
+ if(!await writeLibrary(()=>library.save(g,base)))return;
+ if(view==='editor'&&document.body.dataset.view===view&&original===base){
+   if(fingerprint()===before)load(g);
+   else{original=g;active=g.id;$('remove').hidden=false;initial=before;list()}
+ }else list();
+ status('Oyun kaydedildi.');
+})};
 $('new').onclick=()=>{if(canMove()){load(null);$('title').focus()}};
-$('remove').onclick=()=>editAction(()=>{if(active&&window.confirm('Bu oyun silinsin mi?')){saveList(games.filter(g=>g.id!==active));load(games[0]);status('Oyun silindi.')}});
+$('remove').onclick=()=>{if(writing)return;editAction(async()=>{
+ const base=original,before=fingerprint();
+ if(!base||!window.confirm('Bu oyun silinsin mi?'))return;
+ if(!await writeLibrary(()=>library.remove(base)))return;
+ if(original===base&&fingerprint()===before&&document.body.dataset.view==='editor')load(games[0]);
+ else list();
+ status('Oyun silindi.');
+})};
 function download(list,name){const href=URL.createObjectURL(new Blob([JSON.stringify({format:'oyun-atolyesi-v1',games:list},null,2)],{type:'application/json'}));const a=el('a');a.href=href;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),1000)}
-$('export').onclick=()=>games.length?download(games,'oyun-atolyesi-yedek.json'):status('Henüz yedeklenecek oyun yok.');
+$('export').onclick=()=>{try{
+ const latest=library.read();
+ if(latest.length)download(latest,'oyun-atolyesi-yedek.json');else status('Henüz yedeklenecek oyun yok.');
+}catch(e){status(e.message)}};
 $('exportOne').onclick=()=>editAction(()=>download([draft()],'oyun.json'));
 const format=$('importFormat'),importType=$('importType'),preview=$('importPreview'),applyImport=$('applyImport');
 let stagedImport=null,importGeneration=0;
@@ -118,11 +149,18 @@ $('previewImport').onclick=async ()=>{
    preview.hidden=false;stagedImport=incoming;applyImport.disabled=false;
  }catch(e){if(revision===importGeneration)$('importError').textContent=e instanceof SyntaxError?'JSON okunamadı. Bir Atölye yedeği veya düz metin dene.':e.message}finally{b.disabled=false}
 };
-applyImport.onclick=()=>{
- if(!stagedImport)return;
+applyImport.onclick=async ()=>{
+ if(!stagedImport||writing)return;
+ const revision=importGeneration;
+ applyImport.disabled=true;
  try{
-   const added=stagedImport.map(g=>({...g,id:uid()}));saveList([...games,...added]);load(added[0]);$('importer').close();status(`${added.length} oyun içe aktarıldı.`)
- }catch(e){$('importError').textContent=e.message}
+   const added=stagedImport.map(g=>({...g,id:uid()}));
+   if(!await writeLibrary(()=>library.add(added)))return;
+   if(revision===importGeneration&&$('importer').open){load(added[0]);$('importer').close()}
+   else list();
+   status(`${added.length} oyun içe aktarıldı.`)
+ }catch(e){if(revision===importGeneration)$('importError').textContent=e.message;else status(e.message)}
+ finally{if(revision===importGeneration&&stagedImport)applyImport.disabled=false}
 };
 $('play').onclick=()=>editAction(()=>start(draft()));
 function start(g,origin='editor',focusId=null,restoreY=window.scrollY){
@@ -153,3 +191,4 @@ function render(){
 }
 load(games[0]);
 showHome();
+if(initialReadError)status(initialReadError);
