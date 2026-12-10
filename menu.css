@@ -46,3 +46,51 @@ body[data-view=editor] #workspace .layout{align-items:start}
 @media(max-width:690px){.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.menu-hero h1{max-width:12ch}}
 @media(max-width:460px){.app-nav{gap:.2rem}.app-nav button{font-size:.76rem;padding:.27rem .46rem}body>header{gap:.42rem;padding:.52rem .62rem}body>header .brand{font-size:.86rem;gap:.35rem;min-width:0}body>header .logo{width:1.7rem;height:1.7rem}.menu-kicker{letter-spacing:.08em}
 #home .menu-hero{grid-template-columns:minmax(0,1fr) minmax(3.75rem,.26fr);min-height:8rem}.menu-orbit{min-height:4.7rem}.menu-orbit span{width:clamp(1.65rem,7.9vw,2.15rem)}.menu-section-head .menu-theme{font-size:.77rem}.menu-picture{height:3.8rem}.menu-picture img{width:4.1rem}}
+
+/* Compact navigation: one labeled tap target per game. */
+#home .menu-hero{min-height:0;padding:clamp(.66rem,2.5vw,1.38rem) clamp(.75rem,3.1vw,1.8rem)}
+#home .menu-hero h1{font-size:clamp(1.55rem,5.2vw,3.55rem)}
+#home .menu-orbit{min-height:clamp(2.5rem,7.5vw,4.75rem)}
+#home .menu-orbit:before{width:min(68%,12rem)}
+#home .menu-orbit span{width:clamp(1.55rem,4.75vw,3.5rem);font-size:clamp(.95rem,2.9vw,2rem)}
+#home .menu-section{margin-top:.62rem}
+#home .menu-section-head{align-items:center;margin:.3rem 0 .5rem}
+#home .menu-theme{margin:0}
+#home .menu-theme select{padding-right:1.6rem}
+.menu-jump{display:inline-flex;align-items:center;min-height:44px;padding:.22rem .49rem;color:var(--menu-green);font-weight:790;font-size:.85rem;text-underline-offset:3px}
+#home .menu-tile{display:grid;grid-template-rows:auto 1fr;gap:.35rem;text-align:left}
+#home .menu-tile:hover{border-color:#718b76;background:#f5f8e9}
+#home .menu-tile-caption{display:flex;align-items:center;justify-content:space-between;gap:.32rem;min-height:1.8rem;padding:.12rem .13rem}
+.menu-tile-caption b{font-size:clamp(.91rem,2.3vw,1.2rem);line-height:1.12;overflow-wrap:anywhere}
+.menu-tile-arrow{display:grid;place-items:center;flex:0 0 auto;width:1.33rem;aspect-ratio:1;border-radius:50%;background:#2e4536;color:#fff;font-size:.6rem;padding-left:1px}
+#home .menu-picture{height:clamp(3.3rem,10vw,7rem)}
+#home .menu-saved-row{padding:.38rem .56rem}
+#notice:empty{display:none}
+body[data-view=editor] .layout{gap:.75rem}
+body[data-view=editor] .work{min-height:0;padding:clamp(.65rem,2.3vw,1.15rem)}
+body[data-view=editor] .workhead{margin-bottom:.55rem}
+body[data-view=editor] .library{padding:clamp(.65rem,2.3vw,1rem)}
+.editor-row-head{display:flex;align-items:center;justify-content:space-between;gap:.55rem;margin:.6rem 0 .36rem}
+.editor-row-head label,#sample{margin:0}
+#sample{min-height:44px;padding:.32rem .54rem;font-size:.88rem}
+.editor-format,.editor-more{font-size:.86rem;color:#40584b}
+.editor-format{margin:.2rem 0 .55rem}
+.editor-format summary,.editor-more summary{cursor:pointer;font-weight:750;min-height:44px;padding:.64rem .36rem}
+.editor-format p{margin:0 .35rem .4rem}
+.editor-more .tools{margin:.18rem 0}
+.editor-more[open]{flex:1 1 100%}
+#editor .form-actions{align-items:center;margin-top:.25rem}
+#importer form>.workhead{margin-bottom:.35rem}
+#importer form>label{margin-top:.55rem}
+#importer input[type=file]{max-width:100%}
+#importer #importHint{margin:.35rem 0;font-size:.82rem}
+#importer #paste{min-height:5rem}
+@media(max-width:470px){
+ #home .menu-examples .menu-section-head{gap:.23rem}
+ #home .menu-theme select{font-size:.84rem}
+ #home .menu-picture{height:3.45rem}
+ body[data-view=editor] #games{max-height:5.85rem;margin-top:.5rem}
+ body[data-view=editor] .library-note{margin:.24rem 0}
+ body[data-view=editor] .chips{gap:.3rem}
+ body[data-view=editor] .chips button{padding:.3rem .47rem;font-size:.84rem;min-height:44px}
+}

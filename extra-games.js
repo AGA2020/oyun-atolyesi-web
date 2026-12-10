@@ -11,14 +11,14 @@ export const examples = {
 };
 export function modeHelp(type) {
  return {
-  mole:'Her satır: Soru | Doğru köstebek | Yanlış köstebek | İsteğe bağlı diğer yanlış cevaplar.',
-  wheel:'Her satıra çarkta çıkmasını istediğin bir öğe yaz.',
-  box:'Her satıra bir kutunun içeriğini yaz: soru, ipucu veya konuşma konusu olabilir.',
-  order:'Her satıra doğru sırayla bir cümle yaz. Oyuncu kelimeleri yeniden dizer.',
-  sort:'Her satır: Öğe | Grup adı. Aynı gruptaki öğelere aynı adı ver.',
-  tf:'Her satır: İfade | Doğru veya Yanlış.',
-  quiz:'Her satır: Soru | Doğru cevap | Yanlış seçenek | İsteğe bağlı diğer seçenekler',
-  flash:'Her satır: Ön yüz | Arka yüz.',
-  match:'Her satır: Sol öğe | Eşleşen sağ öğe.'
+  mole:'Soru | Doğru köstebek | Yanlış köstebek(ler)',
+  wheel:'Her satıra bir seçenek.',
+  box:'Her satıra bir soru veya görev.',
+  order:'Her satıra doğru sırayla bir cümle.',
+  sort:'Öğe | Grup adı',
+  tf:'İfade | Doğru veya Yanlış',
+  quiz:'Soru | Doğru cevap | Yanlış seçenek(ler)',
+  flash:'Ön yüz | Arka yüz',
+  match:'Sol öğe | Sağ öğe'
  }[type];
 }

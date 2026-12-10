@@ -1,5 +1,5 @@
 import {types,themes,checkedGame,parseRows,printRows,parseImport,choiceTypes} from './model.js';
-import {examples,modeHelp} from './extra-games.js?v=puzzles1';
+import {examples,modeHelp} from './extra-games.js?v=compact1';
 import {createMole,renderMole,stopMole} from './mole.js?v=bonk1';
 import {createMatch,renderMatch} from './match.js?v=match1';
 import {createQuiz,createTruth,renderQuiz} from './quiz.js?v=cards1';
@@ -7,7 +7,7 @@ import {createDeck,renderDeck} from './deck.js?v=cards1';
 import {createWheel,renderWheel,stopWheel} from './wheel.js?v=wheel1';
 import {createBoxes,renderBoxes} from './box.js?v=box1';
 import {createOrder,createSort,renderOrder,renderSort} from './puzzles.js?v=puzzles1';
-import {renderMenu} from './menu.js?v=menu1';
+import {renderMenu} from './menu.js?v=compact1';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
@@ -69,7 +69,7 @@ $('sample').onclick=()=>{
  if($('rows').value.trim()&&!window.confirm('Düzenleyicideki metin örnekle değişsin mi?'))return;
  $('rows').value=printRows(examples[type],type);
  if(!$('title').value.trim())$('title').value=types[type]+' örneği';
- status('Örnek yüklendi. Oyna ile dene ya da Kaydet.');
+ status('Örnek hazır.');
 };
 function draft(){return checkedGame({title:$('title').value,type,theme,rows:parseRows($('rows').value,type)})}
 function editAction(fn){$('editError').textContent='';try{fn()}catch(e){$('editError').textContent=e.message}}
@@ -84,8 +84,8 @@ let stagedImport=null,importGeneration=0;
 importType.replaceChildren(...Object.entries(types).map(([k,name])=>{const o=el('option',name);o.value=k;return o}));
 function clearImportPreview(){
  importGeneration++;stagedImport=null;applyImport.disabled=true;preview.hidden=true;preview.replaceChildren();$('importError').textContent='';
- const isQuiz=choiceTypes.has(importType.value);format.options[1].disabled=!isQuiz;if(!isQuiz)format.value='rows';
- $('importHint').textContent=format.value==='blocks'?'Soruyu ve seçeneklerini alt alta yapıştır. Doğru seçeneğin başına * koy, sorular arasında bir boş satır bırak.':isQuiz?'Bir satıra soru, doğru cevap ve yanlış seçenekleri yaz. |, sekme ve CSV kabul edilir. JSON yedeği kendi oyun türünü korur.':modeHelp(importType.value)+' JSON yedeği kendi oyun türünü korur.';
+ const isQuiz=choiceTypes.has(importType.value);$('importFormatWrap').hidden=!isQuiz;format.options[1].disabled=!isQuiz;if(!isQuiz)format.value='rows';
+ $('importHint').textContent=format.value==='blocks'?'Doğru seçeneğin başına * koy. Soruları boş satırla ayır.':modeHelp(importType.value);
 }
 for(const id of ['paste','importTitle','importType','importFormat','file']){
  $(id).addEventListener(id==='paste'||id==='importTitle'?'input':'change',()=>{
