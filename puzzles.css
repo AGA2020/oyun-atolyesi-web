@@ -1,0 +1,57 @@
+body:is([data-playing=order],[data-playing=sort]){background:#17202d;color:#f7fbff}
+body:is([data-playing=order],[data-playing=sort]) header{background:#17202d;color:#fff;border-color:#405368}
+body:is([data-playing=order],[data-playing=sort]) .brand .logo{background:#f7de98;color:#24233e}
+body:is([data-playing=order],[data-playing=sort]) :is(.intro,.library,.workhead:has(#workTitle),#notice){display:none}
+body:is([data-playing=order],[data-playing=sort]) main{max-width:1050px;padding:clamp(.5rem,2.2vw,1.5rem)}
+body:is([data-playing=order],[data-playing=sort]) .layout{display:block}
+body:is([data-playing=order],[data-playing=sort]) .work{background:none;border:0;padding:0}
+.puzzle-top{gap:.55rem;margin-bottom:.65rem;align-items:center}
+.puzzle-top h3{margin:0;overflow-wrap:anywhere}
+.puzzle-top button{min-height:44px;white-space:nowrap;background:#2a3b52;color:white;border:1px solid #56708c}
+.puzzle-stage{--base:#183b33;--beam:#52764e;--accent:#e3f19d;--tile:#f4f8df;--ink:#1b352f;--ledge:#789273;
+ isolation:isolate;position:relative;overflow:hidden;background:radial-gradient(ellipse at 89% 0%,var(--beam),transparent 67%),var(--base);color:#fff;
+ box-shadow:0 .65rem 1.75rem #0006;border:1px solid #fff5;border-radius:clamp(.85rem,2.6vw,1.55rem);padding:clamp(.63rem,2.6vw,1.6rem)}
+.puzzle-stage[data-theme=night]{--base:#252249;--beam:#53488a;--accent:#e0ccff;--tile:#f8efff;--ink:#30214e;--ledge:#a591bc}
+.puzzle-stage[data-theme=sun]{--base:#643721;--beam:#945c33;--accent:#ffe3a1;--tile:#fff5e1;--ink:#512b1c;--ledge:#b78d58}
+.puzzle-stage[data-theme=berry]{--base:#572241;--beam:#954972;--accent:#ffcbe1;--tile:#ffedf4;--ink:#4b183a;--ledge:#bb799e}
+.puzzle-stage[data-theme=ocean]{--base:#173650;--beam:#366d83;--accent:#adf0ff;--tile:#edfaff;--ink:#1b3a50;--ledge:#7ca6b7}
+.puzzle-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.65rem;margin-bottom:.65rem}
+.puzzle-kicker{color:var(--accent);font-size:.8rem;font-weight:850;letter-spacing:.075em;text-transform:uppercase}
+.puzzle-title{margin:.2rem 0;font-size:clamp(1.55rem,5vw,3.15rem);line-height:1.07;letter-spacing:-.05em;font-weight:925;text-wrap:balance}
+.puzzle-emblem{display:grid;place-items:center;width:clamp(2.7rem,10vw,6rem);aspect-ratio:1;border-radius:28%;margin-right:.35rem;color:var(--ink);background:var(--accent);font-size:clamp(1.35rem,4.85vw,2.85rem);font-weight:900;transform:rotate(9deg);box-shadow:.22rem .23rem var(--ledge)}
+.puzzle-meter{display:flex;gap:.55rem;align-items:center;border:1px solid #fff5;border-radius:.68rem;padding:.46rem .65rem;background:#17203466}
+.puzzle-meter progress{flex:1;min-width:0;height:.54rem;accent-color:var(--accent)}
+.puzzle-meter b{color:var(--accent);white-space:nowrap;font-size:.84rem}
+.puzzle-tray{background:#14203159;margin-top:.65rem;padding:clamp(.55rem,2vw,1rem);border:1px dashed #fff8;border-radius:.85rem;min-height:6rem}
+.puzzle-bank{background:#111a2b38;border-style:solid;min-height:5.5rem}
+.puzzle-tray h4{margin:0 0 .4rem;color:var(--accent);font-size:.79rem;letter-spacing:.08em;text-transform:uppercase}
+.puzzle-tiles{display:flex;gap:.42rem;flex-wrap:wrap;align-items:center}
+.puzzle-placeholder{margin:.2rem 0;font-size:.9rem}
+.puzzle-stage .puzzle-tile{display:inline-flex;align-items:center;gap:.33rem;min-height:44px;min-width:0;max-width:100%;text-align:left;overflow-wrap:anywhere;border:2px solid transparent;background:var(--tile);color:var(--ink);border-radius:.58rem;padding:.29rem .56rem;font-size:clamp(.86rem,2vw,1.12rem);font-weight:790;box-shadow:0 .17rem var(--ledge);touch-action:manipulation}
+.puzzle-stage .puzzle-chosen{background:var(--accent)}
+.puzzle-tile small{flex:none;min-width:1.2rem;text-align:center;border-radius:.24rem;background:#0002;font-size:.72rem}
+.puzzle-tile span{min-width:0;overflow-wrap:anywhere}
+.puzzle-bank .puzzle-tile:disabled{opacity:.38}
+.puzzle-foot,.puzzle-actions{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-top:.6rem}
+.puzzle-actions{margin-top:0}
+.puzzle-feedback{margin:.35rem 0;font-weight:720;overflow-wrap:anywhere;font-size:clamp(.86rem,2.1vw,1rem)}
+.puzzle-feedback[data-result=right]{color:#c7f8d2}.puzzle-feedback[data-result=wrong]{color:#ffe1df}
+.puzzle-stage :is(.puzzle-primary,.puzzle-secondary){min-height:44px;font-weight:850}
+.puzzle-stage .puzzle-primary{background:var(--accent);color:var(--ink);border:0}
+.puzzle-stage .puzzle-secondary{color:#fff;background:#15213662;border:1px solid #fff6}
+.puzzle-stage :is(button,h3,summary):focus-visible,.puzzle-top button:focus-visible{outline:3px solid white;outline-offset:2px}
+.group-item{margin:.65rem auto;width:min(100%,34rem);padding:.52rem .8rem;border:2px solid var(--ledge);border-radius:.84rem;background:var(--tile);color:var(--ink);text-align:center;box-shadow:0 .24rem var(--ledge)}
+.group-item[draggable=true]{cursor:grab}
+.group-item span{font-size:.77rem;font-weight:820;letter-spacing:.08em}
+.group-item h4{margin:.26rem 0;font-size:clamp(1.45rem,5.3vw,3rem);overflow-wrap:anywhere;line-height:1.08}
+.group-bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.65rem;margin-top:.85rem}
+.puzzle-stage .group-bin{--tone-color:#dceeba;display:grid;align-content:center;justify-items:center;gap:.16rem;min-height:clamp(84px,12vw,118px);padding:.4rem .38rem;border:2px solid var(--tone-color);
+ color:var(--tone-color);background:linear-gradient(0deg,#24243a52,#20193633);box-shadow:inset 0 -.29rem #070f2255;border-radius:.82rem;touch-action:manipulation;min-width:0}
+.puzzle-stage .group-bin[data-tone="1"]{--tone-color:#ffdfa6}.puzzle-stage .group-bin[data-tone="2"]{--tone-color:#b6ecff}.puzzle-stage .group-bin[data-tone="3"]{--tone-color:#ffd2ec}
+.puzzle-stage .group-bin[data-result=right]{--tone-color:#c6f3d0;background:#113a29}
+.puzzle-stage .group-bin[data-result=wrong]{--tone-color:#ffc4cb;background:#572634}
+.group-bin strong{font-size:clamp(.95rem,3vw,1.32rem);overflow-wrap:anywhere;max-width:100%}.group-bin small{font-weight:700}.group-icon{font-weight:900}
+.puzzle-stage .drop-here{outline:3px dashed #fff;outline-offset:2px}
+.puzzle-review{margin-top:.65rem;background:#111a2b66;padding:.65rem;border:1px solid #fff5;border-radius:.6rem;overflow-wrap:anywhere}
+.puzzle-review summary{cursor:pointer;color:var(--accent);font-weight:800}
+@media(max-width:570px){.group-bins{grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}.puzzle-top h3{font-size:.97rem}.puzzle-top button{font-size:.78rem;padding:.29rem .42rem}}
