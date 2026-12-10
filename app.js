@@ -1,6 +1,6 @@
 import {types,themes,checkedGame,parseRows,printRows,parseImport,shuffle,choiceTypes} from './model.js';
-import {specialTypes,examples,modeHelp,createSpecial,renderSpecial} from './extra-games.js';
-import {stopMole} from './mole.js';
+import {specialTypes,examples,modeHelp,createSpecial,renderSpecial} from './extra-games.js?v=arena1';
+import {stopMole} from './mole.js?v=arena1';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
@@ -30,7 +30,7 @@ function chips(){
  $('hint').textContent=modeHelp(type);
  $('rows').placeholder=printRows(examples[type].slice(0,2),type);
 }
-function edit(){stopMole(run?.special);run=null;$('game').hidden=true;$('editor').hidden=false;$('play').hidden=false}
+function edit(){stopMole(run?.special);run=null;delete document.body.dataset.playing;$('game').hidden=true;$('editor').hidden=false;$('play').hidden=false}
 function load(g){
  edit();active=g?.id??null;type=g?.type??'quiz';theme=g?.theme??'forest';
  $('title').value=g?.title??'';$('rows').value=g?printRows(g.rows,type):'';
@@ -98,12 +98,14 @@ applyImport.onclick=()=>{
 $('play').onclick=()=>editAction(()=>start(draft()));
 function start(g){
  stopMole(run?.special);
+ if(g.type==='mole')document.body.dataset.playing='mole';else delete document.body.dataset.playing;
  run={g,index:0,score:0,flip:false,matched:new Set(),pick:null,feedback:'',left:shuffle(g.rows.map((_,i)=>i)),right:shuffle(g.rows.map((_,i)=>i)),choices:[],special:specialTypes.has(g.type)?createSpecial(g):null};
  prepare();$('editor').hidden=true;$('play').hidden=true;$('game').hidden=false;render();$('runTitle').focus();
 }
 function prepare(){const {g,index}=run;const row=g.rows[index];run.choices=row?shuffle(row.slice(1).map((text,i)=>({text,correct:i===0}))):[];run.answer=null;run.flip=false;run.feedback=''}
 function render(){
  const {g,index}=run,root=$('game');root.replaceChildren();const top=el('div',undefined,'workhead'),h=el('h3',g.title);h.id='runTitle';h.tabIndex=-1;top.append(h,button('Düzenlemeye dön',edit));root.append(top);
+ if(g.type==='mole')top.classList.add('mole-top');
  const box=el('div',undefined,'playbox');box.style.setProperty('--bg',themes[g.theme][1]);box.style.setProperty('--fg',themes[g.theme][2]);root.append(box);
  if(run.special){renderSpecial(g,run.special,box,{el,button,redraw:render,restart:()=>start(g)});return}
  const row=g.rows[index], retry=()=>box.append(button('Yeniden oyna',()=>start(g),'primary'));

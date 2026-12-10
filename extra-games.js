@@ -1,5 +1,5 @@
 import {groupLabels,scrambledSentence,sentenceWords,shuffle} from './model.js';
-import {createMole,renderMole} from './mole.js';
+import {createMole,renderMole} from './mole.js?v=arena1';
 
 export const specialTypes = new Set(['box','order','sort','tf','mole']);
 export const examples = {
