@@ -94,3 +94,17 @@ body[data-view=editor] .library{padding:clamp(.65rem,2.3vw,1rem)}
  body[data-view=editor] .chips{gap:.3rem}
  body[data-view=editor] .chips button{padding:.3rem .47rem;font-size:.84rem;min-height:44px}
 }
+
+/* Shared, in-memory library filters for the home and editor views. */
+.library-filters{display:flex;gap:.5rem;align-items:end;flex-wrap:wrap;margin:.45rem 0 .2rem}
+.library-filters label{margin:0;min-width:0;font-size:.8rem;color:#354c3e;flex:1 1 9rem}
+.library-filters .library-search-field{flex:2 1 11rem}
+.library-filters label span{display:block;margin-bottom:.16rem}
+.library-filters input[type=search],.library-filters select{width:100%;min-width:0;min-height:44px;font:inherit;font-size:1rem;color:#25362b;background:#fffdf5;border:1px solid #9caf9f;border-radius:.55rem;padding:.45rem .52rem}
+.library-filters input[type=search]::placeholder{color:#516357}
+.library-filters select:focus-visible{outline:3px solid #6745a5;outline-offset:2px}
+.library-filters .library-filter-clear{min-height:44px;font-size:.8rem}
+.library-filter-count{margin:.1rem 0 .42rem;color:#506051;font-size:.82rem}
+body[data-view=editor] .library-filters{align-items:stretch;margin-top:.55rem}
+body[data-view=editor] .library-filters label{flex-basis:100%}
+@media(max-width:370px){#home .library-filters label{flex-basis:100%}}

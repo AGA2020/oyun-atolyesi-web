@@ -17,7 +17,7 @@ export function menuExample(type,theme){
  const title=types[type];
  return checkedGame({type,title,theme:theme||sampleThemes[type],rows:examples[type]});
 }
-export function renderMenu({doc,el,button,games,play}){
+export function renderMenu({doc,el,button,games,empty,play}){
  const grid=doc.getElementById('menuGames'), saved=doc.getElementById('menuSaved'), select=doc.getElementById('menuTheme');
  if(!select.options.length){
    const defaultOption=el('option','Oyuna göre');defaultOption.value='';
@@ -43,9 +43,9 @@ export function renderMenu({doc,el,button,games,play}){
    }
  }
  saved.replaceChildren();
- if(!games.length)saved.append(el('p','Henüz kayıtlı oyun yok.','menu-empty'));
- for(const [i,g] of games.entries()){
-   const id='menu-saved-'+i, row=el('div',undefined,'menu-saved-row'), copy=el('div');
+ if(!games.length)saved.append(el('p',empty,'menu-empty'));
+ for(const g of games){
+   const id='menu-saved-'+g.id, row=el('div',undefined,'menu-saved-row'), copy=el('div');
    copy.append(el('strong',g.title),el('span',`${types[g.type]} · ${g.rows.length} öğe`));
    const launch=button('Oyna',()=>play(g,id),'menu-saved-launch');
    launch.id=id;launch.setAttribute('aria-label',g.title+' oyna');

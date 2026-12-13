@@ -1,14 +1,15 @@
 import {libraryKey,openLibrary} from './library.js?v=save1';
+import {findGames} from './game-search.js?v=1';
 import {types,themes,checkedGame,parseRows,printRows,parseImport,choiceTypes} from './model.js';
 import {examples,modeHelp} from './extra-games.js?v=compact1';
 import {createMole,renderMole,stopMole} from './mole.js?v=ses1';
 import {createMatch,renderMatch} from './match.js?v=match1';
-import {createQuiz,createTruth,renderQuiz} from './quiz.js?v=cards1';
+import {createQuiz,createTruth,retryMissed,renderQuiz} from './quiz.js?v=retry1';
 import {createDeck,renderDeck} from './deck.js?v=cards1';
 import {createWheel,renderWheel,stopWheel} from './wheel.js?v=wheel1';
 import {createBoxes,renderBoxes} from './box.js?v=box1';
 import {createOrder,createSort,renderOrder,renderSort} from './puzzles.js?v=puzzles1';
-import {renderMenu} from './menu.js?v=compact1';
+import {renderMenu} from './menu.js?v=library1';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
@@ -33,9 +34,30 @@ window.addEventListener('storage',e=>{
 window.addEventListener('pageshow',e=>{if(e.persisted)refreshLibrary()});
 function fingerprint(){return JSON.stringify([$('title').value,$('rows').value,type,theme])}
 function canMove(){return fingerprint()===initial||window.confirm('Kaydedilmemiş düzenlemeler var. Devam edilsin mi?')}
+const filter={query:'',type:''};
+const filterViews=['menu','editor'].map(prefix=>({
+ search:$(prefix+'GameSearch'),select:$(prefix+'GameType'),clear:$(prefix+'GameClear'),count:$(prefix+'GameCount')
+}));
+for(const {search,select,clear} of filterViews){
+ for(const [key,title] of Object.entries(types)){const o=el('option',title);o.value=key;select.append(o)}
+ search.addEventListener('input',()=>{filter.query=search.value;list()});
+ select.addEventListener('change',()=>{filter.type=select.value;list()});
+ clear.onclick=()=>{filter.query='';filter.type='';list();search.focus()};
+}
 function list(){
-  $('games').replaceChildren(...games.map(g=>{const b=button(g.title,()=>{if(canMove())load(g)});b.setAttribute('aria-current',String(g.id===active));b.title=types[g.type];return b}));
-  renderMenu({doc:document,el,button,games,play:(g,focusId)=>start(g,'home',focusId)});
+ const visible=findGames(games,filter,types), filtered=Boolean(filter.query.trim()||filter.type);
+ const noMatch=filtered&&games.length>0;
+ const empty=noMatch?'Aramana uygun oyun yok.':'Henüz kayıtlı oyun yok.';
+ const count=filtered?visible.length+' / '+games.length+' oyun':games.length+' kayıtlı oyun';
+ for(const {search,select,clear,count:info} of filterViews){
+   if(search.value!==filter.query)search.value=filter.query;
+   if(select.value!==filter.type)select.value=filter.type;
+   clear.hidden=!filtered;
+   if(info.textContent!==count)info.textContent=count;
+ }
+ const editItems=visible.map(g=>{const b=button(g.title,()=>{if(canMove())load(g)});b.setAttribute('aria-current',String(g.id===active));b.title=types[g.type];return b});
+ $('games').replaceChildren(...(editItems.length?editItems:[el('p',empty,'menu-empty')]));
+ renderMenu({doc:document,el,button,games:visible,empty,play:(g,focusId)=>start(g,'home',focusId)});
 }
 function chips(){
  for(const [target,options,chosen,set] of [['types',types,type,t=>{
@@ -60,7 +82,7 @@ function setView(view){
 function showHome(focusId,restoreY){
  edit();setView('home');
  if(focusId){
-   ($(focusId)||$('menuTitle')).focus({preventScroll:Number.isFinite(restoreY)});
+   ($(focusId)||(focusId.startsWith('menu-saved-')?$('menuGameSearch'):$('menuTitle'))).focus({preventScroll:Number.isFinite(restoreY)});
    if(Number.isFinite(restoreY))window.scrollTo(0,restoreY);
  }
 }
@@ -185,7 +207,11 @@ function render(){
  if(run.deck)return renderDeck(g,run.deck,box,ui);
  if(run.boxes)return renderBoxes(g,run.boxes,box,ui);
  if(run.wheel)return renderWheel(g,run.wheel,box,ui);
- if(run.quiz)return renderQuiz(g,run.quiz,box,ui);
+ if(run.quiz)return renderQuiz(g,run.quiz,box,{...ui,retry:()=>{
+   const next=retryMissed(run.quiz,g.type);
+   if(!next)return;
+   run.quiz=next;render();$('quiz-question')?.focus();
+ }});
  if(run.match)return renderMatch(g,run.match,box,ui);
  if(run.mole)return renderMole(g,run.mole,box,ui);
 }

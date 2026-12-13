@@ -26,8 +26,16 @@ export function nextQuiz(state){
  return true;
 }
 
+export function retryMissed(state,type,rng=Math.random){
+ if(!['quiz','tf'].includes(type)||state.index!==state.items.length||state.answers.length!==state.items.length)return null;
+ const missed=state.items.filter((q,i)=>q.choices[state.answers[i]]?.correct===false);
+ if(!missed.length)return null;
+ const items=missed.map(({prompt,choices})=>({prompt,choices:type==='tf'?choices.slice():shuffle(choices,rng)}));
+ return {items,index:0,score:0,answers:[],practice:true};
+}
+
 const symbols={forest:'✿',night:'✦',sun:'☀',berry:'✧',ocean:'≈'};
-export function renderQuiz(g,state,stage,{el,button,redraw,restart}){
+export function renderQuiz(g,state,stage,{el,button,redraw,restart,retry}){
  const truth=g.type==='tf';stage.className=truth?'quiz-stage truth-stage':'quiz-stage';stage.dataset.theme=g.theme;
  const total=state.items.length, question=state.items[state.index];
  const answered=state.answers.length, complete=!question, picked=state.answers[state.index];
@@ -36,14 +44,18 @@ export function renderQuiz(g,state,stage,{el,button,redraw,restart}){
  hud.append(label,meter,score);stage.append(hud);
  const board=el('div',undefined,'quiz-board'), copy=el('div'), ornament=el('div',symbols[g.theme]??'✦','quiz-ornament');
  ornament.setAttribute('aria-hidden','true');
- const kicker=el('p',complete?'YARIŞMA SONUCU':`${truth?'İFADE':'SORU'} ${state.index+1} / ${total}`,'quiz-kicker');
+ const subject=truth?'İFADE':'SORU';
+ const kicker=el('p',complete?(state.practice?'TEKRAR SONUCU':'YARIŞMA SONUCU'):(state.practice?'TEKRAR · ':'')+subject+' '+(state.index+1)+' / '+total,'quiz-kicker');
  const heading=el('h3',complete?`${state.score} / ${total} doğru`:question.prompt,'quiz-question');
  heading.id='quiz-question';heading.tabIndex=-1;
  copy.append(kicker,heading);
  if(complete)copy.append(el('p',state.score===total?'Hatasız tamamladın!':`${total-state.score} yanlış cevap. İstersen aşağıdan gözden geçir.`,'quiz-result-note'));
  board.append(copy,ornament);stage.append(board);
  if(complete){
-   const foot=el('div',undefined,'quiz-foot');foot.append(el('p',themes[g.theme][0]+' teması','quiz-theme'),button('Yeniden oyna',restart,'quiz-next'));stage.append(foot);
+   const foot=el('div',undefined,'quiz-foot'),actions=el('div',undefined,'quiz-result-actions');
+   if(state.score<total)actions.append(button('Yanlışları tekrar çöz',retry,'quiz-next quiz-retry'));
+   actions.append(button(state.practice?'Tüm soruları oyna':'Yeniden oyna',restart,'quiz-next'));
+   foot.append(el('p',themes[g.theme][0]+' teması','quiz-theme'),actions);stage.append(foot);
    if(state.score!==total){
      const review=el('details',undefined,'quiz-review'), list=el('ol');
      review.append(el('summary','Yanlış cevapları gözden geçir'));

@@ -44,3 +44,10 @@ body[data-playing=quiz] .work{background:none;border:0;padding:0}
 .quiz-review-good{color:#c2f5d2}
 @media(max-width:540px){.quiz-options{grid-template-columns:minmax(0,1fr)}.quiz-top button{min-height:44px;font-size:.78rem;padding:.32rem .48rem}.quiz-top h3{font-size:1rem}.quiz-foot{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.quiz-stage .quiz-option{transition:none}}
+
+/* Wrap both end-of-round actions on a small screen. */
+.quiz-result-actions{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:flex-end}
+.quiz-result-actions .quiz-next{min-height:44px}
+.quiz-result-actions .quiz-next.quiz-retry{background:#dffa89;color:#162719;border-color:#dffa89}
+.quiz-result-actions .quiz-next.quiz-retry:hover{background:#edfbbf}
+@media(max-width:500px){.quiz-result-actions{width:100%;justify-content:flex-start}.quiz-result-actions button{flex:1 1 auto}}
