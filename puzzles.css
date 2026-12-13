@@ -55,3 +55,11 @@ body:is([data-playing=order],[data-playing=sort]) .work{background:none;border:0
 .puzzle-review{margin-top:.65rem;background:#111a2b66;padding:.65rem;border:1px solid #fff5;border-radius:.6rem;overflow-wrap:anywhere}
 .puzzle-review summary{cursor:pointer;color:var(--accent);font-weight:800}
 @media(max-width:570px){.group-bins{grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}.puzzle-top h3{font-size:.97rem}.puzzle-top button{font-size:.78rem;padding:.29rem .42rem}}
+
+/* Touch and keyboard controls for words already on the sentence strip. */
+.puzzle-word-controls{display:flex;align-items:center;gap:.38rem;flex-wrap:wrap;margin-top:.65rem}
+.puzzle-word-current{flex:1 1 100%;color:var(--accent);font-weight:800;font-size:.84rem;overflow-wrap:anywhere}
+.puzzle-word-controls .puzzle-secondary{padding:.32rem .52rem;font-size:.85rem}
+.puzzle-stage .puzzle-chosen[aria-pressed=true]{border-color:var(--ink);outline:2px solid #fff;outline-offset:1px}
+.puzzle-result-actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:.55rem 0}
+@media(max-width:410px){.puzzle-word-controls .puzzle-secondary{flex:1 1 auto}.puzzle-result-actions button{flex:1 1 auto}}

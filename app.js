@@ -2,13 +2,13 @@ import {libraryKey,openLibrary} from './library.js?v=save1';
 import {findGames} from './game-search.js?v=1';
 import {types,themes,checkedGame,parseRows,printRows,parseImport,choiceTypes} from './model.js';
 import {examples,modeHelp} from './extra-games.js?v=compact1';
-import {createMole,renderMole,stopMole} from './mole.js?v=ses1';
+import {createMole,renderMole,stopMole,pauseMole} from './mole.js?v=tempo1';
 import {createMatch,renderMatch} from './match.js?v=match1';
 import {createQuiz,createTruth,retryMissed,renderQuiz} from './quiz.js?v=retry1';
 import {createDeck,renderDeck} from './deck.js?v=cards1';
 import {createWheel,renderWheel,stopWheel} from './wheel.js?v=wheel1';
 import {createBoxes,renderBoxes} from './box.js?v=box1';
-import {createOrder,createSort,renderOrder,renderSort} from './puzzles.js?v=puzzles1';
+import {createOrder,createSort,renderOrder,renderSort,retrySort} from './puzzles.js?v=oynanis1';
 import {renderMenu} from './menu.js?v=share1';
 import {createGameLink,readGameLink,hasGameLink} from './share.js?v=share1';
 const $=id=>document.getElementById(id);
@@ -33,6 +33,7 @@ window.addEventListener('storage',e=>{
   if(e.storageArea===localStorage&&(e.key===libraryKey||e.key===null))refreshLibrary();
 });
 window.addEventListener('pageshow',e=>{if(e.persisted)refreshLibrary()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run?.mole&&pauseMole(run.mole))render()});
 function fingerprint(){return JSON.stringify([$('title').value,$('rows').value,type,theme])}
 function canMove(){return fingerprint()===initial||window.confirm('Kaydedilmemiş düzenlemeler var. Devam edilsin mi?')}
 const filter={query:'',type:''};
@@ -262,7 +263,11 @@ function render(){
  const box=el('div',undefined,'playbox');box.style.setProperty('--bg',themes[g.theme][1]);box.style.setProperty('--fg',themes[g.theme][2]);root.append(box);
  const ui={el,button,redraw:render,restart:()=>start(g,origin,focusId,restoreY)};
  if(run.order)return renderOrder(g,run.order,box,ui);
- if(run.sort)return renderSort(g,run.sort,box,ui);
+ if(run.sort)return renderSort(g,run.sort,box,{...ui,retry:()=>{
+   const next=retrySort(run.sort);
+   if(!next)return;
+   run.sort=next;render();$('puzzle-title')?.focus();
+ }});
  if(run.deck)return renderDeck(g,run.deck,box,ui);
  if(run.boxes)return renderBoxes(g,run.boxes,box,ui);
  if(run.wheel)return renderWheel(g,run.wheel,box,ui);

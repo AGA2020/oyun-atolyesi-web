@@ -10,3 +10,9 @@ Bu depo yalnızca herkese açık uygulama dosyalarını içerir. Kullanıcılar�
 ## Bağlantıyla paylaşma
 
 Kayıtlı oyunlarda **Paylaş**, düzenleyicide **Diğer → Bağlantıyla paylaş**. Oyun bağlantının son bölümüne eklenir; sunucuya, depoya veya alıcının oyun kayıtlarına yazılmaz. Bağlantı soruları ve cevapları içerir; hassas içerik için kullanmayın. Çok büyük oyunlarda **Oyunu indir** ile JSON paylaşın.
+
+## Oyun içi iyileştirmeler
+
+- Köstebek Vurmaca: Köstebekler delikten yükselir ve vuruş olmadığında geri çekilir; dokunma alanı sabittir. Rahat, Normal ve Hızlı tempolar ve süreyi koruyan duraklatma eklenmiştir. Sekme gizlenirse oyun duraklar.
+- Karışık Cümle: Dokunarak bir kelimeyi seç, oklarla taşı veya havuza geri gönder. Masaüstünde sürükleme ve ok tuşları da çalışır.
+- Gruplara Ayır: Sonuç ekranında sadece yanlış öğeleri tekrar çöz. Özgün içerik ve bütün grup seçenekleri korunur.

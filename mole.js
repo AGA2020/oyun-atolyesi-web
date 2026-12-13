@@ -4,6 +4,11 @@ import {createMoleAudio} from './mole-audio.js?v=ses1';
 const audio=createMoleAudio();
 
 const holes=9, hitPause=470;
+export const molePaces={
+ calm:{label:'Rahat',correct:3100,decoy:1850,rise:430,duck:235,hint:'Daha uzun düşünme süresi.'},
+ normal:{label:'Normal',correct:2200,decoy:1350,rise:360,duck:210,hint:'Dengeli tempo.'},
+ quick:{label:'Hızlı',correct:1500,decoy:850,rise:270,duck:145,hint:'Daha kısa hedef süresi.'}
+};
 const worlds={
  forest:['Yosunlu Orman','✿'],night:['Ay Bahçesi','☾'],sun:['Güneşli Vadi','☀'],
  berry:['Meyve Tarlası','✿'],ocean:['Mercan Koyu','≈']
@@ -18,7 +23,7 @@ function metric(el,label,value){
  const m=el('div',undefined,'mole-metric');m.append(el('span',label),el('b',value));return m;
 }
 export function createMole(){
- return {index:0,score:0,wrong:0,phase:'ready',deadline:null,nextAt:0,queue:[],current:null,hole:-1,feedback:'',timer:null,clock:null,impact:null};
+ return {index:0,score:0,wrong:0,phase:'ready',pace:'normal',pausedAt:null,deadline:null,nextAt:0,queue:[],current:null,hole:-1,feedback:'',timer:null,clock:null,impact:null};
 }
 export function stopMole(state){
  if(state?.timer!=null){clearInterval(state.timer);state.timer=null}
@@ -30,10 +35,14 @@ export function nextMole(state,row,random=Math.random){
    if(state.queue.length>1&&state.queue[0].text===state.current?.text)state.queue.push(state.queue.shift());
  }
  state.current=state.queue.shift();
- const offset=Math.min(holes-2,Math.max(0,Math.floor(random()*(holes-1))));
- state.hole=state.hole<0?offset:(state.hole+offset+1)%holes;
+ const roll=random(),offset=Math.min(holes-2,Math.max(0,Math.floor(roll*(holes-1))));
+ state.hole=state.hole<0?Math.min(holes-1,Math.max(0,Math.floor(roll*holes))):(state.hole+offset+1)%holes;
 }
-const stay=state=>state.current?.correct?2200:1350;
+const stay=state=>molePaces[state.pace][state.current?.correct?'correct':'decoy'];
+export function setMolePace(state,pace){
+ if(state.phase!=='ready'||!Object.hasOwn(molePaces,pace))return false;
+ state.pace=pace;return true;
+}
 const overdue=(state,now)=>state.deadline!==null&&now>=state.deadline;
 export function startMole(state,rows,duration,now=Date.now(),random=Math.random){
  if(state.phase!=='ready')return false;
@@ -41,7 +50,23 @@ export function startMole(state,rows,duration,now=Date.now(),random=Math.random)
  nextMole(state,rows[0],random);state.nextAt=now+stay(state);
  return true;
 }
+export function pauseMole(state,now=Date.now()){
+ if(state.phase!=='play')return false;
+ if(overdue(state,now)){state.phase='time';state.impact=null}
+ else{state.pausedAt=now;state.phase='paused'}
+ stopMole(state);return true;
+}
+export function resumeMole(state,now=Date.now()){
+ if(state.phase!=='paused')return false;
+ const delta=Math.max(0,now-state.pausedAt);
+ if(state.deadline!==null)state.deadline+=delta;
+ state.nextAt+=delta;
+ if(state.impact)state.impact.until+=delta;
+ state.pausedAt=null;state.phase='play';
+ return true;
+}
 export function stepMole(state,rows,now=Date.now(),random=Math.random){
+ if(state.phase==='paused')return false;
  if(state.impact&&now<state.impact.until)return false;
  if(state.impact){
    state.impact=null;
@@ -68,6 +93,7 @@ export function hitMole(state,rows,random=Math.random){
 export function strikeMole(state,rows,expected,now=Date.now(),random=Math.random){
  if(state.impact||!expected||expected!==state.current||state.phase!=='play')return false;
  if(overdue(state,now)){state.phase='time';return true}
+ if(now>=state.nextAt)return false; // A target that has ducked below the ground cannot score.
  const hole=state.hole,oldIndex=state.index;
  const correct=hitMole(state,rows,random);
  state.impact={hole,correct,oldIndex,text:expected.text,until:now+hitPause};
@@ -77,11 +103,11 @@ export function strikeMole(state,rows,expected,now=Date.now(),random=Math.random
 export function renderMole(g,st,box,{el,button,redraw,restart}){
  const total=g.rows.length,doc=box.ownerDocument;
  const [world,symbol]=worlds[g.theme]??worlds.forest;
- const displayPhase=st.impact?'play':st.phase;
+ const displayPhase=st.phase==='paused'?'paused':st.impact?'play':st.phase;
  box.classList.add('mole-stage');
  box.dataset.world=g.theme;
  box.dataset.phase=displayPhase;
- const seconds=()=>Math.max(0,Math.ceil((st.deadline-Date.now())/1000));
+ const seconds=()=>Math.max(0,Math.ceil((st.deadline-(st.pausedAt??Date.now()))/1000));
  const focus=id=>doc.getElementById(id)?.focus({preventScroll:true});
  const refresh=preferred=>{
    const old=preferred??doc.activeElement?.id;
@@ -105,19 +131,29 @@ export function renderMole(g,st,box,{el,button,redraw,restart}){
      st.endCue=true;audio.play(st.phase);
    }
  };
- const start=duration=>{
-   if(!startMole(st,g.rows,duration))return;
-   audio.play('start');
+ const arm=()=>{
+   if(st.timer!==null)return;
    st.timer=setInterval(()=>{
      if(st.clock)st.clock.textContent=`Kalan: ${seconds()} sn`;
      if(stepMole(st,g.rows)){beforeRedraw();refresh();}
    },80);
-   redraw();focus('mole-target');
+ };
+ const start=duration=>{
+   if(!startMole(st,g.rows,duration))return;
+   audio.play('start');arm();redraw();focus('mole-target');
  };
  if(displayPhase==='ready'){
    const lobby=el('div',undefined,'mole-lobby'),copy=el('div',undefined,'mole-copy');
    copy.append(el('p',symbol+' '+world,'mole-kicker'),el('h2','Köstebek Vurmaca','mole-display'),
      el('p','Doğru cevabı taşıyan köstebeği yakala. Yanlış köstebekler kısa süre sonra saklanır.','mole-lead'));
+   const speeds=el('fieldset',undefined,'mole-speed');
+   speeds.append(el('legend','Oyun temposu'));
+   const speedButtons=el('div',undefined,'mole-speed-options');
+   for(const [key,{label}] of Object.entries(molePaces)){
+     const b=button(label,()=>{if(setMolePace(st,key)){redraw();focus('mole-pace-'+key)}});
+     b.id='mole-pace-'+key;b.setAttribute('aria-pressed',String(st.pace===key));speedButtons.append(b);
+   }
+   speeds.append(speedButtons,el('p',molePaces[st.pace].hint,'mole-pace-hint'));copy.append(speeds);
    const controls=el('div',undefined,'tools mole-controls');
    controls.append(button('Süresiz başla',()=>start(null),'primary'),button('45 saniyelik tur',()=>start(45)),soundControl());
    copy.append(controls);const hints=el('div',undefined,'mole-hints');
@@ -125,6 +161,12 @@ export function renderMole(g,st,box,{el,button,redraw,restart}){
    const hero=el('div',undefined,'mole-hero');hero.setAttribute('aria-hidden','true');
    hero.append(el('span',symbol,'mole-world-symbol'),portrait(el),el('span','✦','mole-spark one'),el('span','✦','mole-spark two'));
    lobby.append(copy,hero);box.append(lobby);return;
+ }
+ if(displayPhase==='paused'){
+   const panel=el('div',undefined,'mole-finish mole-paused'), heading=el('h3','Oyun duraklatıldı');
+   const meta=st.deadline===null?molePaces[st.pace].label+' tempo':'Kalan süre: '+seconds()+' sn';
+   const go=button('Devam et',()=>{if(resumeMole(st)){arm();redraw();focus(st.impact?'mole-status':'mole-target')}},'primary');go.id='mole-resume';
+   panel.append(portrait(el),heading,el('p',meta),go,soundControl());box.append(panel);return;
  }
  if(displayPhase==='done'||displayPhase==='time'){
    stopMole(st);
@@ -164,7 +206,13 @@ export function renderMole(g,st,box,{el,button,redraw,restart}){
        refresh('mole-target');
      };
      const b=button(undefined,strike,'mole-target');b.id='mole-target';
-     b.append(portrait(el),el('span',expected.text,'mole-label'));
+     const riser=el('span',undefined,'mole-riser'), pace=molePaces[st.pace];
+     const remaining=Math.max(0,st.nextAt-Date.now());
+     riser.style.setProperty('--mole-rise-time',pace.rise+'ms');
+     riser.style.setProperty('--mole-duck-time',pace.duck+'ms');
+     riser.style.setProperty('--mole-visible-age',Math.max(0,stay(st)-remaining)+'ms');
+     riser.style.setProperty('--mole-visible-left',remaining+'ms');
+     riser.append(portrait(el),el('span',expected.text,'mole-label'));b.append(riser);
      b.addEventListener('pointerdown',e=>{
        if(e.pointerType==='mouse'||!e.isPrimary||e.button!==0)return;
        e.preventDefault();strike();
@@ -186,6 +234,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart}){
    });
    skip.id='mole-skip';skip.disabled=!!st.impact;footer.append(skip);
  }
- footer.append(soundControl());
+ const pause=button('Duraklat',()=>{if(pauseMole(st)){beforeRedraw();refresh('mole-resume')}},'mole-pause');pause.id='mole-pause';
+ footer.append(pause,soundControl());
  box.append(footer);
 }

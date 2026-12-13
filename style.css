@@ -56,7 +56,7 @@ body[data-playing=mole] .work{background:none;border:0;padding:0}
 .mole-hole:before,.mole-hole:after{content:'';position:absolute;inset:auto 8% 5% 8%;height:43%;border-radius:50%;pointer-events:none}
 .mole-hole:before{background:var(--hole);border:clamp(3px,.8vw,7px) solid var(--rim);box-shadow:inset 0 .35rem .38rem #0007,0 .26rem 0 var(--lip),0 .43rem .48rem #0005}
 .mole-hole:after{height:17%;inset:auto 17% 4.5% 17%;background:var(--lip);opacity:.82}
-.mole-hole .mole-target{position:relative;z-index:1;display:grid;justify-items:center;align-content:end;gap:0;width:100%;max-width:11rem;min-height:3.6rem;background:none;border:0;color:#221e14;padding:0 .08rem .22rem;touch-action:manipulation;animation:mole-pop .2s cubic-bezier(.2,.74,.28,1.22)}
+.mole-hole .mole-target{position:relative;z-index:1;display:grid;justify-items:center;align-content:end;gap:0;width:100%;max-width:11rem;min-height:3.6rem;background:none;border:0;color:#221e14;padding:0 .08rem .22rem;touch-action:manipulation}
 .mole-hole .mole-target .mole-mascot{width:clamp(2.95rem,9vw,6rem);height:auto;max-width:100%;filter:drop-shadow(0 .25rem .16rem #18112683)}
 .mole-label{position:relative;background:var(--label);color:#252019;box-shadow:0 .18rem 0 #24201694;border:2px solid #2d261ea3;border-radius:.55rem;font-size:clamp(.88rem,2vw,1.1rem);padding:.14rem .39rem;font-weight:850;line-height:1.15;max-width:100%;overflow-wrap:anywhere;margin-top:-.28rem}
 .mole-target:hover .mole-label,.mole-target:focus-visible .mole-label{filter:brightness(1.1);outline:2px solid var(--glow)}
@@ -64,10 +64,25 @@ body[data-playing=mole] .work{background:none;border:0;padding:0}
 .mole-feedback{font-weight:720;margin:0;min-height:1.5em}.mole-feedback.is-correct{color:var(--glow);animation:point-in .26s ease-out}.mole-feedback.is-wrong{color:#ffe6ba}
 .mole-finish{text-align:center;min-height:20rem;display:grid;justify-items:center;align-content:center;gap:.45rem;padding:1rem}
 .mole-finish .mole-mascot{width:7rem;max-width:45%}.mole-finish h3{font-size:clamp(1.8rem,5vw,3.2rem);margin:0}.mole-finish p{margin:0 0 .4rem}
-@keyframes mole-pop{from{transform:translateY(1.2rem) scale(.84);opacity:.15}to{transform:translateY(0) scale(1);opacity:1}}
+/* The face rises from behind the rim. The button itself keeps a steady touch area. */
+.mole-riser{display:grid;justify-items:center;align-content:end;min-width:0;max-width:100%;pointer-events:none;transform-origin:50% 90%;
+ animation-name:mole-rise,mole-duck;
+ animation-duration:var(--mole-rise-time),var(--mole-duck-time);
+ animation-delay:calc(-1 * var(--mole-visible-age)),calc(var(--mole-visible-left) - var(--mole-duck-time));
+ animation-timing-function:cubic-bezier(.25,.67,.23,1),cubic-bezier(.6,.08,.9,.46);animation-fill-mode:both,forwards}
+@keyframes mole-rise{
+ 0%{transform:translateY(44%) scale(.94);clip-path:inset(-16% -16% 100% -16%);opacity:.8}
+ 38%{transform:translateY(23%) scale(.97);clip-path:inset(-16% -16% 55% -16%);opacity:1}
+ 79%{transform:translateY(-2%) scale(1.01);clip-path:inset(-16% -16% -15% -16%);opacity:1}
+ 100%{transform:translateY(0) scale(1);clip-path:inset(-16% -16% -15% -16%);opacity:1}
+}
+@keyframes mole-duck{
+ from{transform:translateY(0) scale(1);clip-path:inset(-16% -16% -15% -16%);opacity:1}
+ to{transform:translateY(54%) scale(.93);clip-path:inset(-16% -16% 100% -16%);opacity:.8}
+}
 @keyframes point-in{from{transform:translateY(.26rem);opacity:.4}to{transform:none;opacity:1}}
 @media(max-width:620px){.mole-lobby{grid-template-columns:1fr;gap:0;min-height:auto}.mole-copy{grid-row:2}.mole-hero{min-height:8rem;height:clamp(9rem,32vw,14rem);margin-bottom:.25rem}.mole-hero .mole-mascot{width:clamp(6rem,34vw,10rem);margin-bottom:4%}.mole-hero:after{width:50%;bottom:5%}.mole-hero:before{width:47%}.mole-world-symbol{right:22%}.mole-spark.one{left:23%}.mole-display{margin:.42rem 0 .65rem}.mole-lead{margin:.35rem 0 .8rem}.mole-top{margin-bottom:.3rem}.mole-footer button{min-height:40px}.mole-hole{min-height:clamp(3.85rem,12vh,5.9rem)}}
-@media(prefers-reduced-motion:reduce){.mole-target,.mole-feedback{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.mole-target,.mole-riser,.mole-feedback{animation:none!important}}
 
 /* Match: a standalone, two-column tabletop. */
 body[data-playing=match]{background:#151327;color:#fbf5ff}
@@ -138,3 +153,13 @@ body[data-playing=match] .work{background:none;border:0;padding:0}
  100%{transform:translateY(85%) scale(.82,.94);clip-path:inset(-20% -20% 100%);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.mole-hole .mole-target.mole-reaction,.mole-hole .mole-target.mole-reaction[data-hit=bad]{animation:none}}
+
+/* Mole: selectable tempo and pause controls, including touch screens. */
+.mole-speed{margin:.65rem 0 .25rem}
+.mole-speed legend{color:var(--glow);font-size:.89rem}
+.mole-speed-options{display:flex;gap:.35rem;flex-wrap:wrap;margin:.35rem 0}
+.mole-speed-options button,.mole-footer .mole-pause{min-height:44px}
+.mole-speed-options button[aria-pressed=true]{background:var(--glow);color:#203026;box-shadow:0 0 0 2px #ffffff7a}
+.mole-pace-hint{margin:.23rem 0 .45rem;font-size:.84rem}
+.mole-paused .primary{min-height:44px}
+@media(max-width:400px){.mole-speed-options button{flex:1 1 auto}}
