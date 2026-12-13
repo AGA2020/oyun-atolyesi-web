@@ -9,7 +9,8 @@ import {createDeck,renderDeck} from './deck.js?v=cards1';
 import {createWheel,renderWheel,stopWheel} from './wheel.js?v=wheel1';
 import {createBoxes,renderBoxes} from './box.js?v=box1';
 import {createOrder,createSort,renderOrder,renderSort} from './puzzles.js?v=puzzles1';
-import {renderMenu} from './menu.js?v=library1';
+import {renderMenu} from './menu.js?v=share1';
+import {createGameLink,readGameLink,hasGameLink} from './share.js?v=share1';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
@@ -57,7 +58,7 @@ function list(){
  }
  const editItems=visible.map(g=>{const b=button(g.title,()=>{if(canMove())load(g)});b.setAttribute('aria-current',String(g.id===active));b.title=types[g.type];return b});
  $('games').replaceChildren(...(editItems.length?editItems:[el('p',empty,'menu-empty')]));
- renderMenu({doc:document,el,button,games:visible,empty,play:(g,focusId)=>start(g,'home',focusId)});
+ renderMenu({doc:document,el,button,games:visible,empty,share:openShare,play:(g,focusId)=>start(g,'home',focusId)});
 }
 function chips(){
  for(const [target,options,chosen,set] of [['types',types,type,t=>{
@@ -132,6 +133,64 @@ $('export').onclick=()=>{try{
  if(latest.length)download(latest,'oyun-atolyesi-yedek.json');else status('Henüz yedeklenecek oyun yok.');
 }catch(e){status(e.message)}};
 $('exportOne').onclick=()=>editAction(()=>download([draft()],'oyun.json'));
+$('shareOne').onclick=()=>editAction(()=>openShare(draft()));
+const shareDialog=$('shareDialog'), shareLink=$('shareLink'), copyShare=$('copyShareLink'), shareStatus=$('shareStatus');
+let shareRevision=0;
+async function openShare(game){
+ const generation=++shareRevision;
+ $('shareGameName').textContent=game.title;
+ shareLink.value='';copyShare.disabled=true;
+ shareStatus.textContent='Bağlantı hazırlanıyor…';
+ shareDialog.showModal();
+ try{
+   const result=await createGameLink(game,window.location.href);
+   if(generation!==shareRevision||!shareDialog.open)return;
+   shareLink.value=result;copyShare.disabled=false;shareStatus.textContent='';
+ }catch(e){
+   if(generation===shareRevision&&shareDialog.open)shareStatus.textContent=e.message;
+ }
+}
+copyShare.onclick=async()=>{
+ const value=shareLink.value, generation=shareRevision;
+ if(!value)return;
+ try{
+   if(!navigator.clipboard?.writeText)throw Error();
+   await navigator.clipboard.writeText(value);
+   if(generation===shareRevision&&shareDialog.open)shareStatus.textContent='Bağlantı kopyalandı.';
+ }catch{
+   if(generation!==shareRevision||!shareDialog.open)return;
+   shareLink.focus();shareLink.select();
+   shareStatus.textContent='Otomatik kopyalanamadı. Seçili bağlantıyı kopyalayabilirsin.';
+ }
+};
+shareDialog.addEventListener('close',()=>{
+ if(shareDialog.open)return;
+ shareRevision++;shareLink.value='';copyShare.disabled=true;
+});
+let sharedRevision=0, shared=null;
+async function refreshSharedGame(){
+ const rev=++sharedRevision, fragment=location.hash;
+ shared=null;
+ $('sharedGame').hidden=!hasGameLink(fragment);
+ if($('sharedGame').hidden)return;
+ $('sharedTitle').textContent='Oyun açılıyor…';$('sharedInfo').textContent='';$('sharedPlay').hidden=true;
+ try{
+   const game=await readGameLink(fragment);
+   if(rev!==sharedRevision||fragment!==location.hash)return;
+   shared=game;$('sharedTitle').textContent=game.title;
+   $('sharedInfo').textContent=types[game.type]+' · '+game.rows.length+' öğe. Kayıtlarına otomatik eklenmez.';
+   $('sharedPlay').hidden=false;
+ }catch(e){
+   if(rev!==sharedRevision||fragment!==location.hash)return;
+   $('sharedTitle').textContent='Oyun bağlantısı açılamadı';$('sharedInfo').textContent=e.message;
+ }
+}
+$('sharedPlay').onclick=()=>{if(shared)start(shared,'home','sharedPlay')};
+$('sharedDismiss').onclick=()=>{
+ const url=new URL(location.href);url.hash='';
+ history.replaceState(null,'',url.href);refreshSharedGame();$('menuTitle').focus();
+};
+window.addEventListener('hashchange',refreshSharedGame);
 const format=$('importFormat'),importType=$('importType'),preview=$('importPreview'),applyImport=$('applyImport');
 let stagedImport=null,importGeneration=0;
 importType.replaceChildren(...Object.entries(types).map(([k,name])=>{const o=el('option',name);o.value=k;return o}));
@@ -217,4 +276,5 @@ function render(){
 }
 load(games[0]);
 showHome();
+refreshSharedGame();
 if(initialReadError)status(initialReadError);

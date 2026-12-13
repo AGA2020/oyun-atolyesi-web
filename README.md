@@ -6,3 +6,7 @@ Bu depo yalnızca herkese açık uygulama dosyalarını içerir. Kullanıcılar�
 
 - Ana sayfadaki ve düzenleyicideki **Oyunlarım** listeleri ada ve türe göre birlikte süzülür. Süzme yalnız görünümü değiştirir; kaydetme, yedekleme ve aktarım biçimi aynı kalır.
 - Çoktan seçmeli ve Doğru / Yanlış oyunlarının sonuç ekranında yanlış sorular ayrı bir turda yeniden çözülebilir. Bu tur soru setini değiştirip kaydetmez.
+
+## Bağlantıyla paylaşma
+
+Kayıtlı oyunlarda **Paylaş**, düzenleyicide **Diğer → Bağlantıyla paylaş**. Oyun bağlantının son bölümüne eklenir; sunucuya, depoya veya alıcının oyun kayıtlarına yazılmaz. Bağlantı soruları ve cevapları içerir; hassas içerik için kullanmayın. Çok büyük oyunlarda **Oyunu indir** ile JSON paylaşın.

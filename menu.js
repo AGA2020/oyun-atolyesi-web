@@ -17,7 +17,7 @@ export function menuExample(type,theme){
  const title=types[type];
  return checkedGame({type,title,theme:theme||sampleThemes[type],rows:examples[type]});
 }
-export function renderMenu({doc,el,button,games,empty,play}){
+export function renderMenu({doc,el,button,games,empty,share,play}){
  const grid=doc.getElementById('menuGames'), saved=doc.getElementById('menuSaved'), select=doc.getElementById('menuTheme');
  if(!select.options.length){
    const defaultOption=el('option','Oyuna göre');defaultOption.value='';
@@ -49,6 +49,8 @@ export function renderMenu({doc,el,button,games,empty,play}){
    copy.append(el('strong',g.title),el('span',`${types[g.type]} · ${g.rows.length} öğe`));
    const launch=button('Oyna',()=>play(g,id),'menu-saved-launch');
    launch.id=id;launch.setAttribute('aria-label',g.title+' oyna');
-   row.append(copy,launch);saved.append(row);
+   const actions=el('div',undefined,'menu-saved-actions'), sharing=button('Paylaş',()=>share(g),'menu-saved-share');
+   sharing.setAttribute('aria-label',g.title+' paylaş');
+   actions.append(sharing,launch);row.append(copy,actions);saved.append(row);
  }
 }

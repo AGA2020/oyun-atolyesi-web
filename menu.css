@@ -108,3 +108,15 @@ body[data-view=editor] .library{padding:clamp(.65rem,2.3vw,1rem)}
 body[data-view=editor] .library-filters{align-items:stretch;margin-top:.55rem}
 body[data-view=editor] .library-filters label{flex-basis:100%}
 @media(max-width:370px){#home .library-filters label{flex-basis:100%}}
+
+/* A share link carries only one game; it is never saved automatically. */
+.shared-game{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.55rem 1rem;background:#e9f0db;border:1px solid #a4bb99;border-radius:.85rem;padding:.8rem .9rem;margin:.65rem 0 1rem;overflow-wrap:anywhere}
+.shared-game h2{margin:0;color:#203a29}
+.shared-game .shared-kicker{margin:0 0 .2rem;color:#3c5f49;font-size:.75rem;font-weight:780;letter-spacing:.075em}
+.shared-game .muted{margin:.15rem 0 0;font-size:.87rem}
+.share-actions,#home .menu-saved-row .menu-saved-actions{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}
+#home .menu-saved-row .menu-saved-actions{flex:0 0 auto;justify-content:flex-end}
+#home .menu-saved-share{min-height:44px;padding:.4rem .58rem;border-color:#aebcaf;font-size:.86rem}
+.share-game-name{margin:.15rem 0;font-weight:800;overflow-wrap:anywhere}
+#shareStatus:not(:empty){margin:.45rem 0}
+@media(max-width:430px){#home .menu-saved-row{align-items:start;flex-wrap:wrap}#home .menu-saved-row .menu-saved-actions{margin-left:auto}}
