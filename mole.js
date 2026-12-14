@@ -212,16 +212,16 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
    speeds.append(speedButtons,el('p',molePaces[st.pace].hint,'mole-pace-hint'));copy.append(speeds);
    const themeGroup=el('fieldset',undefined,'mole-theme-picker');
    themeGroup.append(el('legend','Sahne seç'));
-   const themeButton=(key,featured)=>{
+   const themeButton=key=>{
      const b=button(undefined,()=>{if(chooseTheme(key))refresh('mole-theme-'+key)},'mole-theme-choice');
      b.id='mole-theme-'+key;b.dataset.theme=key;b.setAttribute('aria-pressed',String(key===g.theme));
-     if(featured){const tile=el('span',undefined,'mole-theme-picture');
-       tile.setAttribute('aria-hidden','true');tile.append(portrait(el,'normal',key));b.append(tile);}
+     const tile=el('span',undefined,'mole-theme-picture');
+     tile.setAttribute('aria-hidden','true');tile.append(portrait(el,'normal',key));b.append(tile);
      b.append(el('span',themes[key][0]));return b;
    };
    const featured=el('div',undefined,'mole-theme-featured'), more=el('div',undefined,'mole-theme-more');
-   featured.append(...featuredThemes.map(key=>themeButton(key,true)));
-   more.append(...otherThemes.map(key=>themeButton(key,false)));
+   featured.append(...featuredThemes.map(themeButton));
+   more.append(...otherThemes.map(themeButton));
    themeGroup.append(featured,more);copy.append(themeGroup);
    const settings=el('div',undefined,'mole-round-setup');
    const setupGroup=(label,key,options)=>{

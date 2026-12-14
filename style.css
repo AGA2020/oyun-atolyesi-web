@@ -230,8 +230,8 @@ body:has(.mole-stage:is([data-world=space],[data-world=winter])) .mole-top butto
 .mole-theme-choice[data-theme=space] .mole-theme-picture{background:url('mole-space-scene.svg') center 44% / cover}
 .mole-theme-choice[data-theme=winter] .mole-theme-picture{background:url('mole-winter-scene.svg') center 59% / cover}
 .mole-theme-picture img{width:auto;height:94%;max-width:100%;max-height:3.25rem;object-fit:contain;filter:drop-shadow(0 2px 2px #1813399e)}
-.mole-theme-more{display:flex;flex-wrap:wrap;gap:.28rem;margin-top:.33rem}
-.mole-theme-more .mole-theme-choice{flex:1 1 auto}
+.mole-theme-more{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.28rem;margin-top:.33rem}
+.mole-theme-more .mole-theme-choice{grid-template-rows:auto minmax(2.1em,auto);align-items:center;text-align:center;overflow-wrap:anywhere}
 @media(max-width:420px){.mole-theme-picker{padding:.35rem}.mole-theme-more .mole-theme-choice{font-size:.73rem;padding-inline:.18rem}}
 .mole-theme-picker .mole-theme-choice > span:last-child{color:#f5f7ff}
 .mole-theme-picker .mole-theme-choice[aria-pressed=true] > span:last-child{color:var(--glow)}
@@ -672,4 +672,37 @@ body[data-playing=mole]:has(#game[data-mole-view=board]) main{max-width:106rem}
  #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-hole{
    min-height:clamp(5.4rem,14svh,7.3rem);
  }
+}
+
+.mole-stage[data-world=night],
+.mole-theme-choice[data-theme=night] .mole-theme-picture{
+ --mole-scene:url('mole-night-scene.svg');
+}
+.mole-stage[data-world=night]{--horizon:var(--mole-scene) center 30% / cover no-repeat}
+.mole-theme-choice[data-theme=night] .mole-theme-picture{background:var(--mole-scene) center 43% / cover}
+
+.mole-stage[data-world=sun],
+.mole-theme-choice[data-theme=sun] .mole-theme-picture{
+ --mole-scene:url('mole-sun-scene.svg');
+}
+.mole-stage[data-world=sun]{--horizon:var(--mole-scene) center 30% / cover no-repeat}
+.mole-theme-choice[data-theme=sun] .mole-theme-picture{background:var(--mole-scene) center 43% / cover}
+
+.mole-stage[data-world=berry],
+.mole-theme-choice[data-theme=berry] .mole-theme-picture{
+ --mole-scene:url('mole-berry-scene.svg');
+}
+.mole-stage[data-world=berry]{--horizon:var(--mole-scene) center 30% / cover no-repeat}
+.mole-theme-choice[data-theme=berry] .mole-theme-picture{background:var(--mole-scene) center 43% / cover}
+
+.mole-stage[data-world=ocean],
+.mole-theme-choice[data-theme=ocean] .mole-theme-picture{
+ --mole-scene:url('mole-ocean-scene.svg');
+}
+.mole-stage[data-world=ocean]{--horizon:var(--mole-scene) center 30% / cover no-repeat}
+.mole-theme-choice[data-theme=ocean] .mole-theme-picture{background:var(--mole-scene) center 43% / cover}
+
+@media(max-width:365px){
+ .mole-theme-more{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mole-theme-more .mole-theme-choice{grid-template-rows:auto auto}
 }
