@@ -235,3 +235,94 @@ body:has(.mole-stage:is([data-world=space],[data-world=winter])) .mole-top butto
 @media(max-width:420px){.mole-theme-picker{padding:.35rem}.mole-theme-more .mole-theme-choice{font-size:.73rem;padding-inline:.18rem}}
 .mole-theme-picker .mole-theme-choice > span:last-child{color:#f5f7ff}
 .mole-theme-picker .mole-theme-choice[aria-pressed=true] > span:last-child{color:var(--glow)}
+
+/* The terrain itself is the field. Targets stand on a staggered 3–4–3 hill. */
+.mole-stage[data-phase=play]{
+ --hill-edge:#79ad76;--hill-near:#345c45;--hill-light:#aacf88;--hill-shadow:#162c29;
+ --sign:#273d2e;--sign-ink:#fffced;--sign-trim:#dcbb7c;
+ min-height:min(39rem,90vh);
+}
+.mole-stage[data-world=space]{--hill-edge:#a291be;--hill-near:#625581;--hill-light:#d1bcea;--hill-shadow:#392d60;--sign:#182442;--sign-ink:#e9fcff;--sign-trim:#83e8e4}
+.mole-stage[data-world=winter]{--hill-edge:#a8c7dc;--hill-near:#7d9ebe;--hill-light:#f1faff;--hill-shadow:#45618c;--sign:#472f46;--sign-ink:#fff3db;--sign-trim:#e8b37e}
+.mole-stage[data-world=night]{--hill-edge:#7a79bc;--hill-near:#494875;--hill-light:#afa9dc;--hill-shadow:#26234e;--sign:#28234e;--sign-trim:#d6baf4}
+.mole-stage[data-world=sun]{--hill-edge:#d19661;--hill-near:#914d41;--hill-light:#f1c88a;--hill-shadow:#633a43;--sign:#4a2d36;--sign-trim:#ffcf84}
+.mole-stage[data-world=berry]{--hill-edge:#b27898;--hill-near:#713d68;--hill-light:#e7afc9;--hill-shadow:#472345;--sign:#492c47;--sign-trim:#e9afc7}
+.mole-stage[data-world=ocean]{--hill-edge:#72bdc8;--hill-near:#398394;--hill-light:#a9e3de;--hill-shadow:#234b69;--sign:#223e58;--sign-trim:#a6efe4}
+.mole-stage[data-phase=play] .mole-game-top{align-items:center;margin-bottom:.85rem;gap:.45rem .7rem}
+.mole-stage[data-phase=play] .mole-game-top .mole-kicker{font-size:.72rem;letter-spacing:.055em}
+.mole-time{display:flex;align-items:center;gap:.38rem;flex:1 1 9rem;min-width:0}
+.mole-time .mole-clock{white-space:nowrap;font-variant-numeric:tabular-nums}
+.mole-time-track{width:100%;height:.32rem;min-width:2.1rem;appearance:none;border:0;border-radius:1rem;background:#141a39b5;color:var(--glow);overflow:hidden;box-shadow:0 0 0 1px #ffffff48}
+.mole-time-track::-webkit-progress-bar{background:#141a39b5}
+.mole-time-track::-webkit-progress-value{background:var(--glow);border-radius:1rem}
+.mole-time-track::-moz-progress-bar{background:var(--glow);border-radius:1rem}
+.mole-lives{display:flex;align-items:center;gap:.2rem;color:#ffd0d6;background:#111a34e6;border:1px solid #ffffff59;border-radius:999px;padding:.16rem .46rem;font-weight:850}
+.mole-arcade-note{font-size:.82rem;line-height:1.3;color:#fff0cb;text-shadow:0 1px 4px #182336;margin:.34rem 0 0}
+.mole-stage[data-phase=play] .mole-question{
+ position:relative;z-index:1;width:fit-content;min-width:min(14rem,100%);max-width:min(90%,39rem);
+ margin:.6rem auto .22rem;padding:.35rem clamp(.9rem,3vw,2rem) .44rem;
+ background:var(--sign);color:var(--sign-ink);border:2px solid var(--sign-trim);border-radius:.78rem .78rem .64rem .64rem;
+ box-shadow:inset 0 0 0 2px #ffffff18,0 .3rem 0 #0004,0 .5rem 1.2rem #12203061;
+}
+.mole-stage[data-phase=play] .mole-question h3{line-height:1.05;margin:.18rem 0 .15rem;overflow-wrap:anywhere}
+.mole-stage[data-phase=play] .mole-question::after{content:'';position:absolute;z-index:-1;left:calc(50% - .21rem);top:100%;width:.42rem;height:.8rem;background:var(--sign-trim);pointer-events:none;box-shadow:2px 2px 0 #12182b50}
+.playbox.mole-stage[data-phase=play] .mole-arena{
+ overflow:visible;max-width:none;border:0;border-radius:0;box-shadow:none;background:none;isolation:isolate;
+}
+.mole-stage[data-phase=play] .mole-arena::before{
+ content:'';position:absolute;z-index:-2;inset:-1.4rem -26% -7rem;pointer-events:none;
+ border-radius:49% 51% 0 0 / 60% 59% 0 0;
+ background:
+  radial-gradient(ellipse at 67% 21%,var(--hill-light),transparent 40%),
+  radial-gradient(ellipse at 29% 42%,var(--hill-light),transparent 33%),
+  linear-gradient(165deg,var(--hill-edge) 8%,var(--hill-near) 55%,var(--hill-shadow) 83%);
+ box-shadow:inset 0 .24rem .7rem var(--hill-light),0 -.25rem 2.8rem #15243e69;
+}
+.mole-stage[data-phase=play] .mole-arena::after{
+ content:'';position:absolute;z-index:-1;inset:0 -6% -1rem;pointer-events:none;opacity:.36;
+ background:radial-gradient(ellipse at 21% 74%,var(--hill-shadow) 0 4%,transparent 4.8%),
+ radial-gradient(ellipse at 81% 32%,var(--hill-shadow) 0 3%,transparent 3.7%),
+ radial-gradient(ellipse at 67% 92%,var(--hill-shadow) 0 3%,transparent 4%),
+ radial-gradient(ellipse at 39% 20%,var(--hill-light) 0 4%,transparent 5%);
+}
+.mole-stage[data-phase=play] .mole-deco{display:none}
+.mole-stage[data-phase=play] .mole-field{
+ grid-template-columns:repeat(24,minmax(0,1fr));gap:.15rem 0;
+ max-width:59rem;margin:0 auto;padding:.45rem 0 .25rem;
+}
+.mole-stage[data-phase=play] .mole-hole{grid-column:span 6;grid-row:var(--hole-row,auto);min-height:clamp(5.7rem,15vh,8.6rem)}
+.mole-stage[data-phase=play] .mole-hole:nth-child(-n+3){--hole-row:1}
+.mole-stage[data-phase=play] .mole-hole:nth-child(n+4):nth-child(-n+7){--hole-row:2}
+.mole-stage[data-phase=play] .mole-hole:nth-child(n+8){--hole-row:3}
+.mole-stage[data-phase=play] .mole-hole:nth-child(1),.mole-stage[data-phase=play] .mole-hole:nth-child(8){grid-column:4/span 6}
+.mole-stage[data-phase=play] .mole-hole:nth-child(2),.mole-stage[data-phase=play] .mole-hole:nth-child(9){grid-column:10/span 6}
+.mole-stage[data-phase=play] .mole-hole:nth-child(3),.mole-stage[data-phase=play] .mole-hole:nth-child(10){grid-column:16/span 6}
+.mole-stage[data-phase=play] .mole-hole:nth-child(4){grid-column:1/span 6}
+.mole-stage[data-phase=play] .mole-hole:nth-child(5){grid-column:7/span 6}
+.mole-stage[data-phase=play] .mole-hole:nth-child(6){grid-column:13/span 6}
+.mole-stage[data-phase=play] .mole-hole:nth-child(7){grid-column:19/span 6}
+.mole-stage[data-phase=play] .mole-hole::before{inset-inline:7%;height:37%}
+.mole-stage[data-phase=play] .mole-hole::after{height:13%}
+.mole-stage[data-phase=play] .mole-hole .mole-target{min-height:3rem;max-width:100%;align-content:end}
+.mole-stage[data-phase=play] .mole-label{
+ min-width:min(4rem,100%);padding:.25rem .48rem;font-size:clamp(.87rem,2.25vw,1.33rem);
+ border:2px solid #3b324adc;background:var(--label);color:#171a2b;box-shadow:0 .2rem 0 #1c193a90;
+}
+.mole-hit-badge{
+ position:absolute;z-index:4;inset:auto 6% 58% auto;background:#172d35;color:#a9ffdd;
+ border:1px solid currentColor;border-radius:.45rem;font-weight:900;padding:0 .32rem;
+ font-size:clamp(.93rem,2.6vw,1.45rem);pointer-events:none;box-shadow:0 2px 6px #0d1836a1;
+}
+.mole-reaction[data-hit=bad] .mole-hit-badge{color:#ffbbc0;background:#51273a}
+.mole-stage[data-phase=play] .mole-footer{position:relative;max-width:59rem;z-index:1}
+.mole-stage[data-phase=play] .mole-feedback{padding:.25rem .47rem;background:#151f37d9;border-radius:.5rem;max-width:100%}
+@media(max-width:600px){
+ .mole-stage[data-phase=play]{min-height:0}
+ .mole-stage[data-phase=play] .mole-game-top{margin-bottom:.38rem}
+ .mole-stage[data-phase=play] .mole-game-top .mole-kicker{order:-2}
+ .mole-time{order:2;flex-basis:100%}
+ .mole-stage[data-phase=play] .mole-question{margin:.36rem auto .1rem;padding:.27rem .76rem}
+ .mole-stage[data-phase=play] .mole-arena::before{inset:-.7rem -45% -4rem}
+ .mole-stage[data-phase=play] .mole-hole{min-height:clamp(5rem,15vw,6.3rem);padding-inline:.09rem}
+ .mole-stage[data-phase=play] .mole-label{min-width:0;padding:.17rem .25rem;font-size:clamp(.78rem,3.4vw,1.04rem)}
+}

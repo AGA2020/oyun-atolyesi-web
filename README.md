@@ -27,3 +27,5 @@ Kayıtlı oyunlarda **Paylaş**, düzenleyicide **Diğer → Bağlantıyla payla
 Bir turda tek yönerge gösterilir; doğru ve yanlış köstebekler ortak havuzdan seçilir. Aynı anda en fazla üç köstebek çıkabilir. Doğru hedef bir puan, yanlış hedef sıfır puandır. Süresiz tur havuz bitince sona erer. 45 saniyelik turda havuz yeniden karılır ve tur yalnızca sayaç sona erince biter.
 
 Düzenleyicide her satıra aynı hedefi yaz: örneğin `Meyveleri vur! | Elma | Havuç` ve `Meyveleri vur! | Armut | Soğan`. Farklı sorularla yazılmış eski oyunlar kayıt değiştirilmeden eski düzeninde çalışır.
+
+Köstebekler 3–4–3 yerleşimde kısa dalgalarla çıkar. Çıkışlar örtüşebilir; dalgaların arasında kısa bir boşluk vardır. **Arcade · 3 can** ayrı bir seçenektir: yanlış vuruş veya doğru hedefi kaçırmak bir can götürür, erken doğru vuruş iki puan kazandırır. Normal 45 saniyelik turda can sınırı yoktur.
