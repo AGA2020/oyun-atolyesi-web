@@ -4,7 +4,7 @@ import {libraryKey,openLibrary} from './library.js?v=sahne1';
 import {findGames} from './game-search.js?v=1';
 import {types,themes,checkedGame,parseRows,printRows,parseImport,choiceTypes,moleOnlyTheme} from './model.js?v=sahne1';
 import {examples,modeHelp} from './extra-games.js?v=havuz1';
-import {createMole,renderMole,stopMole,pauseMole} from './mole.js?v=makine1';
+import {createMole,renderMole,stopMole,pauseMole} from './mole.js?v=tekrar1';
 import {compactBoard,initialMoleView,needsLandscape,enterMoleLandscape,leaveMoleFullscreen,runPendingMolePlay} from './mole-display.js?v=yon2';
 import {buildMolePool} from './mole-round.js?v=rapor1';
 import {blankMoleLists,readMoleLists,moleRowsFromLists} from './mole-editor.js?v=liste1';
@@ -344,6 +344,7 @@ function start(g,origin='editor',focusId=null,restoreY=window.scrollY,moleSetup)
  run={g,origin,focusId,restoreY,order:g.type==='order'?createOrder(g.rows):null,sort:g.type==='sort'?createSort(g.rows):null,deck:g.type==='flash'?createDeck(g.rows):null,boxes:g.type==='box'?createBoxes(g.rows):null,wheel:g.type==='wheel'?createWheel(g.rows):null,quiz:g.type==='quiz'?createQuiz(g.rows):g.type==='tf'?createTruth(g.rows):null,match:g.type==='match'?createMatch(g.rows):null,mole:g.type==='mole'?createMole(g.rows,moleSetup):null};
  if(run.mole){
    run.moleView=moleSetup?.view??initialMoleView(innerWidth);
+   run.molePractice=moleSetup?.practice??null;
    run.ownsFullscreen=keepBoard;
  }else delete $('game').dataset.moleView;
  $('editor').hidden=true;$('play').hidden=true;$('game').hidden=false;render();$('runTitle').focus({preventScroll:true});window.scrollTo(0,0);
@@ -405,7 +406,7 @@ function render(){
  if(g.type==='box')top.classList.add('vault-top');
  if(g.type==='order'||g.type==='sort')top.classList.add('puzzle-top');
  const box=el('div',undefined,'playbox');box.style.setProperty('--bg',themes[g.theme][1]);box.style.setProperty('--fg',themes[g.theme][2]);root.append(box);
- const ui={el,button,redraw:render,restart:moleSetup=>start(g,origin,focusId,restoreY,run.mole?{...moleSetup,view:run.moleView}:undefined)};
+ const ui={el,button,redraw:render,restart:moleSetup=>start(g,origin,focusId,restoreY,run.mole?{...moleSetup,view:run.moleView,practice:run.molePractice}:undefined)};
  if(run.order)return renderOrder(g,run.order,box,ui);
  if(run.sort)return renderSort(g,run.sort,box,{...ui,retry:()=>{
    const next=retrySort(run.sort);
@@ -421,10 +422,21 @@ function render(){
    run.quiz=next;render();$('quiz-question')?.focus();
  }});
  if(run.match)return renderMatch(g,run.match,box,ui);
- if(run.mole)return renderMole(g,run.mole,box,{...ui,requestPlay:requestMolePlay,chooseTheme:theme=>{
-   if(run.mole.phase!=='ready'||run.g.theme===theme||!Object.hasOwn(themes,theme))return false;
-   run.g={...run.g,theme};return true;
- }});
+ if(run.mole){
+   const main=run.molePractice;
+   return renderMole(g,run.mole,box,{...ui,requestPlay:requestMolePlay,
+     retryMissed:main?null:rows=>{
+       const practice={game:run.g,setup:{...run.mole.setup},pace:run.mole.pace};
+       start({...run.g,title:'Tekrar: '+run.g.title,rows},origin,focusId,restoreY,
+         {view:run.moleView,setup:{duration:null,limited:false},pace:'calm',practice});
+     },
+     returnToRound:main?()=>start(main.game,origin,focusId,restoreY,{view:run.moleView,setup:main.setup,pace:main.pace}):null,
+     chooseTheme:theme=>{
+       if(run.mole.phase!=='ready'||run.g.theme===theme||!Object.hasOwn(themes,theme))return false;
+       run.g={...run.g,theme};return true;
+     }
+   });
+ }
 }
 load(games[0]);
 showHome();

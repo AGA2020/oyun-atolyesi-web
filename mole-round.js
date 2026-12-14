@@ -40,6 +40,20 @@ export function poolReview(state){
  const list=kind=>[...review[kind]].sort(([a,ap],[b,bp])=>bp-ap||a.localeCompare(b,'tr'));
  return {right:[...review.right.values()].reduce((sum,n)=>sum+n,0),wrong:list('wrong'),missed:list('missed')};
 }
+export function missedMoleRows(state){
+ const review=poolReview(state);
+ if(!review?.missed.length||!state.pool)return null;
+ const missed=new Set(review.missed.map(([name])=>name));
+ const correct=state.pool.entries.filter(e=>e.correct&&missed.has(e.text)).map(e=>e.text);
+ if(!correct.length)return null;
+ const wrong=new Set(state.pool.entries.filter(e=>!e.correct).map(e=>e.text));
+ const distractors=[...new Set([...review.wrong.map(([name])=>name).filter(name=>wrong.has(name)),...wrong])]
+   .slice(0,Math.max(4,correct.length));
+ if(!distractors.length)return null;
+ // The existing row schema keeps art tokens and mixed lists intact.
+ return Array.from({length:Math.max(correct.length,distractors.length)},(_,i)=>
+   [state.pool.goal,correct[i%correct.length],distractors[i%distractors.length]]);
+}
 export function startPool(state,pace,now,random=Math.random){
  const round={queue:[],active:new Map(),reactions:new Map(),retreats:new Map(),review:{right:new Map(),wrong:new Map(),missed:new Map()},penaltyUntil:0,penaltyHole:null,waveLeft:0,lastHole:-1,nextSpawn:now};
  state.round=round;state.missed=0;

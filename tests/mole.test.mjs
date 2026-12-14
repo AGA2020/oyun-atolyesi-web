@@ -384,3 +384,21 @@ test('sekizinci sınıfta çizimli kaldıraç turu altı farklı çizim kullanı
  assert.ok(pool.entries.every(({text})=>visualMoleAnswer(text)?.src));
  assert.equal(moleVisualOptions().length,12);
 });
+
+test('tekrar turu sadece kaçan doğruları alır ve asıl havuzu değiştirmez',async()=>{
+ const {missedMoleRows}=await import('../mole-round.js');
+ const goal='Doğruları vur!';
+ const rows=[[goal,'[görsel:ay]','Mars'],[goal,'Güneş','Jüpiter'],[goal,'Dünya','Satürn']];
+ const state=createMole(rows);
+ assert.equal(missedMoleRows(state),null);
+ assert.ok(startMole(state,rows,45,0,random,false));
+ const original=JSON.stringify(state.pool);
+ state.round.review.right.set('Güneş',1);
+ state.round.review.missed.set('[görsel:ay]',3);
+ state.round.review.wrong.set('Jüpiter',1);
+ const replay=missedMoleRows(state), replayPool=buildMolePool(replay);
+ assert.equal(replay[0][2],'Jüpiter');
+ assert.deepEqual(replayPool.entries.filter(x=>x.correct).map(x=>x.text),['[görsel:ay]']);
+ assert.equal(replayPool.goal,goal);
+ assert.equal(JSON.stringify(state.pool),original);
+});

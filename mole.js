@@ -1,6 +1,6 @@
 import {visualMoleAnswer,visualMoleName} from './mole-visuals.js?v=makine1';
 import {shuffle,themes} from './model.js?v=sahne1';
-import {buildMolePool,startPool,stepPool,strikePool,resumePool,MOLE_HOLES,MOLE_WRONG_WAIT,loseLives,poolReview,noteMoleStreak} from './mole-round.js?v=seri1';
+import {buildMolePool,startPool,stepPool,strikePool,resumePool,MOLE_HOLES,MOLE_WRONG_WAIT,loseLives,poolReview,noteMoleStreak,missedMoleRows} from './mole-round.js?v=tekrar1';
 import {createMoleAudio} from './mole-audio.js?v=pop1';
 
 const audio=createMoleAudio();
@@ -173,7 +173,7 @@ export function strikeMole(state,rows,expected,now=Date.now(),random=Math.random
 }
 const moleDisplayPhase=state=>state.phase==='ready'&&state.intro?'intro':state.phase==='paused'?'paused':state.impact?'play':state.phase;
 const setText=(node,text)=>{if(node&&node.textContent!==text)node.textContent=text;};
-export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,requestPlay=begin=>begin()}){
+export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,retryMissed,returnToRound,requestPlay=begin=>begin()}){
  const total=st.pool?.correct??g.rows.length,doc=box.ownerDocument;
  const [world,symbol]=worlds[g.theme]??worlds.forest;
  const displayPhase=moleDisplayPhase(st);
@@ -258,7 +258,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
  if(displayPhase==='ready'){
    warmMoleScene(doc,g.theme);
    const lobby=el('div',undefined,'mole-lobby'),copy=el('div',undefined,'mole-copy');
-   copy.append(el('h2','Köstebek Vurmaca','mole-display'),
+   copy.append(el('h2',returnToRound?'Tekrar turu':'Köstebek Vurmaca','mole-display'),
      el('p',st.pool?'Hedefe uyan köstebekleri vur.':'Doğru cevabı vur.','mole-lead'));
    const speeds=el('fieldset',undefined,'mole-speed');
    speeds.append(el('legend','Oyun temposu'));
@@ -310,7 +310,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
    };
    setupGroup('Can','limited',[['unlimited','Sınırsız',false],['three','3 can',true]]);
    setupGroup('Süre','duration',[['45','45 sn',45],['untimed','Süresiz',null]]);
-   copy.append(settings);
+   if(!returnToRound)copy.append(settings);
    const controls=el('div',undefined,'tools mole-controls');
    controls.append(button('Başla',()=>{audio.unlock();requestPlay(()=>{if(openMolePractice(st)){redraw();scrollToPlay();focus('mole-practice')}});},'primary mole-start'),soundControl());
    copy.append(controls);
@@ -361,7 +361,10 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
      end.append(el('p',`${points?'Puan: '+st.score:'Doğru: '+st.score+' / '+total} · Yanlış dokunuş: ${st.wrong}${st.lives!==null?' · Kaçan doğru: '+st.missed:''}`));
    }
    const controls=el('div',undefined,'tools mole-result-controls');
-   controls.append(button('Yeniden oyna',()=>restart({setup:st.setup,pace:st.pace}),'primary'),soundControl());
+   const retryRows=retryMissed?missedMoleRows(st):null;
+   if(retryRows)controls.append(button('Kaçanları tekrar et',()=>retryMissed(retryRows),'primary'));
+   if(returnToRound)controls.append(button('Asıl tura dön',returnToRound,'primary'));
+   controls.append(button('Yeniden oyna',()=>restart({setup:st.setup,pace:st.pace}),retryRows||returnToRound?undefined:'primary'),soundControl());
    end.append(controls);
    box.append(end);return;
  }
