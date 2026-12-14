@@ -11,3 +11,51 @@ export const scienceGames={
  8:activity(8,'Basit makineler','forest','Basit makine örneklerini vur!',
   ['Sabit makara','Vida','Eğik düzlem','Kaldıraç'],['Pil','Mıknatıs','Ampul','Yalıtkan kablo'])
 };
+
+// Progressive coverage: only show units and topics that have a playable activity.
+const topic=(id,game)=>({id,game});
+const unit=(id,label,...topics)=>({id,label,topics});
+export const scienceUnits={
+ 5:[
+  unit('gokyuzu','Gökyüzündeki Komşularımız ve Biz',
+   topic('gok-cisimleri',scienceGames[5]),
+   topic('ay-evreleri',activity('5-ay','Ay’ın ana evreleri','space','Ay’ın ana evrelerini vur!',
+    ['Yeni ay','İlk dördün','Dolunay','Son dördün'],['Hilâl','Şişkin ay','Güneş tutulması','Ay tutulması']))),
+  unit('kuvvet','Kuvveti Tanıyalım',
+   topic('surtunme',activity('5-surtunme','Sürtünmeyi azaltma','forest','Sürtünmeyi azaltan uygulamaları vur!',
+    ['Dişliyi yağlamak','Rulman kullanmak','Yüzeyi pürüzsüzleştirmek','Taşıma arabasına tekerlek takmak'],['Yola kum dökmek','Ayakkabı tabanını tırtıklı yapmak','Rampa yüzeyini pürüzlendirmek','Kaygan zemine kauçuk paspas koymak'])))
+ ],
+ 6:[
+  unit('elektrik','Elektriğin İletimi ve Direnç',
+   topic('iletkenler',scienceGames[6]),
+   topic('yalitkanlar',activity('6-yalitkan','Elektrik yalıtkanları','night','Elektrik yalıtkanlarını vur!',
+    ['Cam bardak','Kauçuk silgi','Plastik cetvel','Kuru tahta'],['Bakır tel','Çelik kaşık','Demir çivi','Alüminyum folyo']))),
+  unit('yansima','Işığın Yansıması ve Renkler',
+   topic('duzgun-yansima',activity('6-yansima','Düzgün yansıma','ocean','Düzgün yansımanın baskın olduğu yüzeyleri vur!',
+    ['Düz ayna','Durgun su yüzeyi','Cilalı metal yüzey'],['Mat kâğıt','Pürüzlü taş','Kumaş yüzeyi'])))
+ ],
+ 7:[
+  unit('enerji','Kuvvet ve Enerjiyi Keşfedelim',
+   topic('is',scienceGames[7]),
+   topic('kinetik',activity('7-kinetik','Hareket enerjisi','sun','Yere göre hareket enerjisi olanları vur!',
+    ['Yuvarlanan top','Uçan kuş','İlerleyen bisiklet','Akan su'],['Raftaki kitap','Park etmiş bisiklet','Yerde duran taş','Masadaki bardak']))),
+  unit('kirilma','Işığın Kırılması ve Mercekler',
+   topic('isik-kirilmasi',activity('7-kirilma','Işığın kırılması','ocean','Işığın kırılmasıyla ilgili örnekleri vur!',
+    ['Sudaki kalemin kırık görünmesi','Havuzun olduğundan sığ görünmesi','Büyütecin yazıyı büyük göstermesi'],['Düz aynada yüzünü görmek','Duvara gölge düşmesi','Siyah bezin ışığı soğurması'])))
+ ],
+ 8:[
+  unit('basit-makineler','Yaşamı Kolaylaştıran Kuvvet',
+   topic('makineler',scienceGames[8]),
+   topic('kaldiraclar',activity('8-kaldirac','Kaldıraç örnekleri','forest','Kaldıraç örneklerini vur!',
+    ['Tahterevalli','Levye','Kerpeten','Makas'],['Vida','Sabit makara','Eğik düzlem','Dişli çark']))),
+  unit('iklim','Mevsimler ve İklim',
+   topic('hava-olaylari',activity('8-hava','Hava olayları ve iklim','winter','Günlük hava durumunu anlatan ifadeleri vur!',
+    ['Bugün Trabzon’da yağmur var','Yarın Ankara’da kar bekleniyor','Şu anda İzmir’de kuvvetli rüzgâr var'],['Akdeniz’de yazlar genellikle sıcak ve kurak geçer','Doğu Anadolu’da kış ortalamaları düşüktür','Karadeniz kıyıları yıl boyunca görece yağışlıdır'])))
+ ]
+};
+export function selectScience(grade,unitId,topicId){
+ const units=Object.hasOwn(scienceUnits,grade)?scienceUnits[grade]:scienceUnits[5];
+ const selectedUnit=units.find(x=>x.id===unitId)??units[0];
+ const selectedTopic=selectedUnit.topics.find(x=>x.id===topicId)??selectedUnit.topics[0];
+ return {units,unit:selectedUnit,topic:selectedTopic};
+}

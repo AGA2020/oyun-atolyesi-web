@@ -44,6 +44,6 @@ Köstebek’in tek hedefli turlarında sonuç ekranı puanı, doğru vuruşu, ya
 
 ## Ortaokul Fen Bilimleri
 
-Ana sayfadan Fen Bilimleri ve 5–8. sınıf seçenekleriyle birer örnek Köstebek turu oynanabilir. Bunlar tam müfredat kapsaması değil, başlangıç etkinlikleridir. Öğretmenler kendi oyunlarını düzenleyicide oluşturmaya devam edebilir.
+Ana sayfadan Fen Bilimleri ve 5–8. sınıf seçenekleriyle ünite ve konu seçilerek örnek Köstebek turları oynanabilir. Bunlar tam müfredat kapsaması değil, başlangıç etkinlikleridir. Öğretmenler kendi oyunlarını düzenleyicide oluşturmaya devam edebilir.
 
 Köstebek cevap listesinde `[görsel:ay]` gibi bir satır, oyun sırasında ad yerine yerel bir çizim gösterir. Görselin adı ekran okuyucuya ve tur sonu incelemesine açıktır. İlk çizim seti: Güneş, Dünya, Ay, Mars, Satürn, Jüpiter. Normal metinler, eski oyunlar ve paylaşım biçimi değişmez.

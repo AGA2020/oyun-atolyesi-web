@@ -302,3 +302,20 @@ test('Fen sınıf seçimi dört geçerli ve birbirinden farklı Köstebek oyunu 
  assert.equal(visualMoleAnswer('[görsel:https://example.org/x]'),null);
  assert.equal(visualMoleAnswer('[görsel:Ay]').name,'Ay');
 });
+
+test('Fen ünite ve konu seçimleri yalnızca ilgili oyuna gider',async()=>{
+ const {scienceUnits,selectScience}=await import('../science-games.js');
+ const allIds=new Set();
+ for(const [grade,units] of Object.entries(scienceUnits)){
+   assert.equal(units.length,2);
+   for(const unit of units)for(const topic of unit.topics){
+     assert.equal(selectScience(grade,unit.id,topic.id).topic,topic);
+     assert.ok(buildMolePool(topic.game.rows));
+     assert.ok(!allIds.has(topic.game.id));allIds.add(topic.game.id);
+   }
+ }
+ assert.equal(allIds.size,12);
+ assert.equal(selectScience('6','elektrik','yalitkanlar').topic.game.title,'Elektrik yalıtkanları');
+ assert.equal(selectScience('6','yansima','yalitkanlar').topic.game.title,'Düzgün yansıma');
+ assert.equal(selectScience('8','yansima','duzgun-yansima').topic.game.title,'Basit makineler');
+});

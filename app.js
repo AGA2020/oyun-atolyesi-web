@@ -1,4 +1,4 @@
-import {scienceGames} from './science-games.js?v=fen1';
+import {selectScience} from './science-games.js?v=unite1';
 import {libraryKey,openLibrary} from './library.js?v=sahne1';
 import {findGames} from './game-search.js?v=1';
 import {types,themes,checkedGame,parseRows,printRows,parseImport,choiceTypes,moleOnlyTheme} from './model.js?v=sahne1';
@@ -141,16 +141,26 @@ function showEditor(){
 }
 $('navHome').onclick=()=>showHome('menuTitle');
 $('navEditor').onclick=showEditor;
-function selectedScienceGame(){return scienceGames[$('scienceGrade').value];}
-function launchScience(focusId){start(selectedScienceGame(),'home',focusId);}
-function refreshScienceChoice(){
- const game=selectedScienceGame();
- $('scienceGameTitle').textContent=game.title;
- $('sciencePlay').setAttribute('aria-label',game.title+' oyna');
+const scienceChoice=()=>selectScience($('scienceGrade').value,$('scienceUnit').value,$('scienceTopic').value);
+function launchScience(focusId){start(scienceChoice().topic.game,'home',focusId);}
+function scienceOptions(id,items,selected,label){
+ const control=$(id);
+ control.replaceChildren(...items.map(item=>{const option=el('option',label(item));option.value=item.id;return option;}));
+ control.value=selected.id;
 }
-$('scienceGrade').onchange=refreshScienceChoice;
+function refreshScienceChoice({units=false,topics=false}={}){
+ const selected=scienceChoice();
+ if(units)scienceOptions('scienceUnit',selected.units,selected.unit,x=>x.label);
+ if(topics)scienceOptions('scienceTopic',selected.unit.topics,selected.topic,x=>x.game.title);
+ const {title}=selected.topic.game;
+ $('scienceGameTitle').textContent=title;
+ $('sciencePlay').setAttribute('aria-label',title+' oyna');
+}
+$('scienceGrade').onchange=()=>refreshScienceChoice({units:true,topics:true});
+$('scienceUnit').onchange=()=>refreshScienceChoice({topics:true});
+$('scienceTopic').onchange=()=>refreshScienceChoice();
 $('sciencePlay').onclick=()=>launchScience('sciencePlay');
-refreshScienceChoice();
+refreshScienceChoice({units:true,topics:true});
 $('menuImport').onclick=()=>{showEditor();$('import').click()};
 document.querySelector('.brand').addEventListener('click',e=>{if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();showHome('menuTitle')});
 function edit(){leaveMoleFullscreen(run,$('game'));delete $('game').dataset.moleView;stopMole(run?.mole);stopWheel(run?.wheel);run=null;delete document.body.dataset.playing;setView('editor');$('game').hidden=true;$('editor').hidden=false;$('play').hidden=false}
