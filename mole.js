@@ -206,9 +206,13 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
      el('p',st.pool?'Hedefe uyan köstebekleri vur.':'Doğru cevabı vur.','mole-lead'));
    const speeds=el('fieldset',undefined,'mole-speed');
    speeds.append(el('legend','Oyun temposu'));
+   // Keep the focused button and scroll position by updating the selection in place.
+   const selectInPlace=(group,selected)=>{
+     for(const item of group.children)item.setAttribute('aria-pressed',String(item===selected));
+   };
    const speedButtons=el('div',undefined,'mole-speed-options');
    for(const [key,{label}] of Object.entries(molePaces)){
-     const b=button(label,()=>{if(setMolePace(st,key)){redraw();focus('mole-pace-'+key)}});
+     const b=button(label,()=>{if(setMolePace(st,key))selectInPlace(speedButtons,b)});
      b.id='mole-pace-'+key;b.setAttribute('aria-pressed',String(st.pace===key));speedButtons.append(b);
    }
    speeds.append(speedButtons);copy.append(speeds);
@@ -230,7 +234,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
      const group=el('fieldset',undefined,'mole-setup-group'), choices=el('div',undefined,'mole-setup-choices');
      group.append(el('legend',label));
      for(const [id,name,value] of options){
-       const b=button(name,()=>{if(setMoleSetup(st,key,value))refresh('mole-setup-'+id)});
+       const b=button(name,()=>{if(setMoleSetup(st,key,value))selectInPlace(choices,b)});
        b.id='mole-setup-'+id;b.setAttribute('aria-pressed',String(st.setup[key]===value));choices.append(b);
      }
      group.append(choices);settings.append(group);
