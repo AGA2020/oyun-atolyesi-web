@@ -257,3 +257,31 @@ test('yapay turlarda farklı tempo ve can ayarları sayaç ve puan kurallarını
    }
  }
 });
+
+test('üç doğru vuruş görsel seriyi tetikler ama puanı değiştirmez',()=>{
+ const state=make();
+ const inject=(id,correct=true)=>{const target={hole:0,from:id*100,until:id*100+90,text:'Prova',correct};state.round.active.set(0,target);return target;};
+ const strike=(id,correct=true)=>{const target=inject(id,correct);assert.equal(strikePool(state,target,id*100+1),correct);return state.round.reactions.get(0).milestone;};
+ for(const [i,milestone] of [false,false,true,false,false,true].entries()) assert.equal(strike(i+1),milestone);
+ assert.equal(state.score,6);assert.equal(state.streak,6);
+ assert.equal(strike(7,false),false);assert.equal(state.streak,0);assert.equal(state.score,6);
+ state.round.penaltyUntil=0;
+ assert.equal(strike(8),false);
+ const missed=inject(9);
+ stepMole(state,rows,missed.until,random);
+ assert.equal(state.streak,0);assert.equal(state.score,7);assert.equal(state.missed,1);
+});
+
+test('eski soru sırası da doğru seriyi gösterir, 3 can bonusu olduğu gibi kalır',()=>{
+ const questions=[['Soru A','Elma','Havuç'],['Soru B','Kiraz','Soğan'],['Soru C','Muz','Patates']];
+ const state=createMole(questions);
+ assert.ok(startMole(state,questions,45,0,()=>.99,true));
+ let now=5;
+ for(let i=1;i<=3;i++){
+  assert.ok(state.current.correct);
+  assert.ok(strikeMole(state,questions,state.current,now,()=>.99));
+  assert.equal(state.impact.milestone,i===3);
+  assert.equal(state.score,2*i);
+  now=state.impact.until+5;stepMole(state,questions,now,()=>.99);
+ }
+});

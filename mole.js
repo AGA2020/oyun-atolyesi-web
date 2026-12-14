@@ -1,5 +1,5 @@
 import {shuffle,themes} from './model.js?v=sahne1';
-import {buildMolePool,startPool,stepPool,strikePool,resumePool,MOLE_HOLES,MOLE_WRONG_WAIT,loseLives,poolReview} from './mole-round.js?v=ceza4';
+import {buildMolePool,startPool,stepPool,strikePool,resumePool,MOLE_HOLES,MOLE_WRONG_WAIT,loseLives,poolReview,noteMoleStreak} from './mole-round.js?v=seri1';
 import {createMoleAudio} from './mole-audio.js?v=ses2';
 
 const audio=createMoleAudio();
@@ -48,7 +48,7 @@ function metric(el,label,value){
 export function createMole(rows=[],previous){
  const setup={duration:previous?.setup?.duration===null?null:45,limited:previous?.setup?.limited===true};
  const pace=Object.hasOwn(molePaces,previous?.pace)?previous.pace:'normal';
- return {setup,pool:buildMolePool(rows),round:null,missed:0,lives:null,duration:null,meter:null,penaltyClock:null,index:0,score:0,wrong:0,phase:'ready',pace,pausedAt:null,deadline:null,nextAt:0,queue:[],current:null,hole:-1,feedback:'',timer:null,clock:null,impact:null};
+ return {setup,pool:buildMolePool(rows),round:null,missed:0,lives:null,duration:null,meter:null,penaltyClock:null,index:0,score:0,streak:0,wrong:0,phase:'ready',pace,pausedAt:null,deadline:null,nextAt:0,queue:[],current:null,hole:-1,feedback:'',timer:null,clock:null,impact:null};
 }
 export function stopMole(state){
  if(state?.timer!=null){clearInterval(state.timer);state.timer=null}
@@ -110,6 +110,7 @@ export function stepMole(state,rows,now=Date.now(),random=Math.random){
  if(state.phase!=='play')return false;
  if(overdue(state,now)){state.phase='time';return true}
  if(now<state.nextAt)return false;
+ if(state.current?.correct)noteMoleStreak(state,false);
  if(state.lives!==null&&state.current?.correct){state.missed++;state.feedback='Doğru köstebek kaçtı.';loseLives(state,1);if(state.phase==='lost')return true;}
  nextMole(state,rows[state.index],random);state.nextAt=now+stay(state);
  return true;
@@ -136,11 +137,12 @@ export function strikeMole(state,rows,expected,now=Date.now(),random=Math.random
  const lifeMode=state.lives!==null;
  const bonus=lifeMode&&expected.correct&&state.nextAt-now>=stay(state)*.54;
  const correct=hitMole(state,rows,random);
+ const milestone=noteMoleStreak(state,correct);
  const penalty=!correct&&!lifeMode;
  if(bonus){state.score++;state.feedback='Hız bonusu! +2 puan';}
  if(penalty)state.feedback='Yanlış!';
  else if(!correct){state.feedback='Yanlış! 1 can gitti.';loseLives(state,1);if(state.phase==='lost')return true;}
- state.impact={hole,correct,oldIndex,text:expected.text,points:bonus?2:1,penalty,at:now,until:now+(penalty?MOLE_WRONG_WAIT:hitPause)};
+ state.impact={hole,correct,oldIndex,text:expected.text,points:bonus?2:1,penalty,milestone,at:now,until:now+(penalty?MOLE_WRONG_WAIT:hitPause)};
  state.nextAt=state.impact.until+stay(state);
  return true;
 }
@@ -334,13 +336,28 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
    if(visual)hole.removeAttribute('aria-hidden');else hole.setAttribute('aria-hidden','true');
    if(hit){
      const impact=el('span',undefined,'mole-target mole-reaction');
+     const age=Math.max(0,Date.now()-hit.at);
+     impact.style.setProperty('--hit-age',age+'ms');
      impact.dataset.hit=hit.correct?'good':'bad';if(hit.penalty)impact.dataset.penalty='true';impact.setAttribute('aria-hidden','true');
      impact.append(portrait(el,hit.correct?'bonk':'startled',g.theme),el('span',hit.text,'mole-label'),el('span',hit.correct?'+'+(hit.points??1):'×','mole-hit-badge'));
      if(scenery){
-       impact.style.setProperty('--hit-age',Math.max(0,Date.now()-hit.at)+'ms');
        if(hit.correct)impact.append(el('span',undefined,g.theme==='winter'?'mole-snow-puff':'mole-lunar-dust'));
      }
      hole.append(impact);
+     if(hit.correct){
+       const fx=el('span',undefined,'mole-hit-fx');
+       const hammer=el('i',undefined,'mole-hammer');
+       fx.setAttribute('aria-hidden','true');
+       fx.style.setProperty('--hit-age',age+'ms');
+       fx.append(hammer);
+       if(hit.milestone){
+         fx.classList.add('mole-hit-streak');
+         const sparks=el('span',undefined,'mole-streak-sparks');
+         for(let n=0;n<3;n++)sparks.append(el('i'));
+         fx.append(sparks);
+       }
+       hole.append(fx);
+     }
    }else if(retreat){
      const sinking=el('span',undefined,'mole-target mole-retreat');sinking.setAttribute('aria-hidden','true');
      sinking.append(portrait(el,'normal',g.theme),el('span',retreat.text,'mole-label'));hole.append(sinking);

@@ -53,6 +53,11 @@ function spawn(round,pace,now,random){
  round.waveLeft--;
  round.nextSpawn=round.waveLeft>0?now+cadence(pace,random()):Infinity;
 }
+// Streaks are feedback only: every third correct hit, reset by a mistake.
+export function noteMoleStreak(state,correct){
+ state.streak=correct?(state.streak??0)+1:0;
+ return state.streak>0&&state.streak%3===0;
+}
 export function loseLives(state,count){
  if(state.lives===null)return;
  state.lives=Math.max(0,state.lives-count);
@@ -74,7 +79,7 @@ export function stepPool(state,pace,now,random=Math.random){
  }
  for(const [hole,target] of round.active)
    if(now>=target.until){round.active.delete(hole);if(target.correct){missed++;record(round,'missed',target);}changed=true;}
- if(missed){state.missed+=missed;state.feedback='Doğru köstebek kaçtı.';loseLives(state,missed);if(state.phase==='lost')return true;}
+ if(missed){noteMoleStreak(state,false);state.missed+=missed;state.feedback='Doğru köstebek kaçtı.';loseLives(state,missed);if(state.phase==='lost')return true;}
  for(const [hole,hit] of round.reactions)
    if(now>=hit.until){round.reactions.delete(hole);changed=true;}
  if(!round.waveLeft&&!round.active.size&&!round.reactions.size){
@@ -96,7 +101,8 @@ export function strikePool(state,target,now){
  const points=target.correct?(bonus?2:1):0;
  const round=state.round;
  const penalty=!target.correct&&state.lives===null;
- round.reactions.set(target.hole,{...target,points,penalty,at:now,until:now+(penalty?MOLE_WRONG_WAIT-530:reactionTime)});
+ const milestone=noteMoleStreak(state,target.correct);
+ round.reactions.set(target.hole,{...target,points,penalty,milestone,at:now,until:now+(penalty?MOLE_WRONG_WAIT-530:reactionTime)});
  record(round,target.correct?'right':'wrong',target);
  if(target.correct){state.score+=points;state.feedback=bonus?'Hız bonusu! +2 puan':'Doğru! +1 puan';}
  else if(penalty){
