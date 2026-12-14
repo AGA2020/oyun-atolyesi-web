@@ -29,3 +29,5 @@ Bir turda tek yönerge gösterilir; doğru ve yanlış köstebekler ortak havuzd
 Düzenleyicide her satıra aynı hedefi yaz: örneğin `Meyveleri vur! | Elma | Havuç` ve `Meyveleri vur! | Armut | Soğan`. Farklı sorularla yazılmış eski oyunlar kayıt değiştirilmeden eski düzeninde çalışır.
 
 Köstebekler 3–4–3 yerleşimde kısa dalgalarla çıkar. Çıkışlar örtüşebilir; dalgaların arasında kısa bir boşluk vardır. **Arcade · 3 can** ayrı bir seçenektir: yanlış vuruş veya doğru hedefi kaçırmak bir can götürür, erken doğru vuruş iki puan kazandırır. Normal 45 saniyelik turda can sınırı yoktur.
+
+Normal ve süresiz turda yanlış köstebeğe vurunca saha çekilir ve yeni çıkışlar 5,5 saniye bekler. 45 saniye sayacı bu sırada durmaz. Arcade’de bekleme yerine bir can gider.

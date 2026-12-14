@@ -326,3 +326,8 @@ body:has(.mole-stage:is([data-world=space],[data-world=winter])) .mole-top butto
  .mole-stage[data-phase=play] .mole-hole{min-height:clamp(5rem,15vw,6.3rem);padding-inline:.09rem}
  .mole-stage[data-phase=play] .mole-label{min-width:0;padding:.17rem .25rem;font-size:clamp(.78rem,3.4vw,1.04rem)}
 }
+.mole-penalty-clock{font-variant-numeric:tabular-nums;font-weight:800;color:#ffe6bd;background:#201c38e8;border:1px solid #ffffff62;border-radius:.5rem;padding:.25rem .55rem;white-space:nowrap}
+.mole-hole .mole-retreat{pointer-events:none;animation:mole-duck .3s ease-in both}
+.mole-reaction[data-penalty=true] .mole-hit-badge{animation:mole-error-sign 1s ease-out both}
+@keyframes mole-error-sign{0%,52%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.mole-hole .mole-retreat{visibility:hidden}.mole-reaction[data-penalty=true] .mole-hit-badge{animation:none}}

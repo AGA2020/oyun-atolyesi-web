@@ -2,6 +2,8 @@ import {shuffle} from './model.js?v=sahne1';
 
 const normalize=text=>text.normalize('NFC').trim().replace(/\s+/gu,' ').toLocaleLowerCase('tr');
 export const MOLE_HOLES=10;
+export const MOLE_WRONG_WAIT=5500;
+const retreatTime=300;
 const reactionTime=440;
 const cadence=(pace,roll)=>Math.round(pace.decoy*(.43+roll*.19));
 
@@ -29,7 +31,7 @@ function startWave(round,random){
  round.waveLeft=Math.min(round.queue.length,random()<.55?2:3);
 }
 export function startPool(state,pace,now,random=Math.random){
- const round={queue:[],active:new Map(),reactions:new Map(),waveLeft:0,lastHole:-1,nextSpawn:now};
+ const round={queue:[],active:new Map(),reactions:new Map(),retreats:new Map(),penaltyUntil:0,waveLeft:0,lastHole:-1,nextSpawn:now};
  state.round=round;state.missed=0;
  refill(state,random);startWave(round,random);spawn(round,pace,now,random);
 }
@@ -50,6 +52,16 @@ export function stepPool(state,pace,now,random=Math.random){
  const round=state.round;
  if(state.deadline!==null&&now>=state.deadline){state.phase='time';return true;}
  let changed=false,missed=0;
+ for(const [hole,target] of round.retreats)
+   if(now>=target.until){round.retreats.delete(hole);changed=true;}
+ if(round.penaltyUntil){
+   if(now<round.penaltyUntil){
+     for(const [hole,hit] of round.reactions)
+       if(now>=hit.until){round.reactions.delete(hole);changed=true;}
+     return changed;
+   }
+   round.penaltyUntil=0;round.nextSpawn=now;state.feedback='';changed=true;
+ }
  for(const [hole,target] of round.active)
    if(now>=target.until){round.active.delete(hole);if(target.correct)missed++;changed=true;}
  if(missed){state.missed+=missed;state.feedback='Doğru köstebek kaçtı.';loseLives(state,missed);if(state.phase==='lost')return true;}
@@ -72,13 +84,29 @@ export function strikePool(state,target,now){
  state.round.active.delete(target.hole);
  const bonus=state.lives!==null&&target.correct&&now-target.from<=(target.until-target.from)*.46;
  const points=target.correct?(bonus?2:1):0;
- state.round.reactions.set(target.hole,{...target,points,until:now+reactionTime});
+ const round=state.round;
+ const penalty=!target.correct&&state.lives===null;
+ round.reactions.set(target.hole,{...target,points,penalty,until:now+(penalty?MOLE_WRONG_WAIT-530:reactionTime)});
  if(target.correct){state.score+=points;state.feedback=bonus?'Hız bonusu! +2 puan':'Doğru! +1 puan';}
- else{state.wrong++;state.feedback=state.lives===null?'Yanlış! Puan yok.':'Yanlış! 1 can gitti.';loseLives(state,1);}
+ else if(penalty){
+   state.wrong++;state.feedback='Yanlış! Yeni köstebekleri bekle.';
+   round.penaltyUntil=now+MOLE_WRONG_WAIT;round.waveLeft=0;
+   // Targets interrupted by someone else's wrong hit are not misses or consumed entries.
+   const interrupted=[];
+   for(const [hole,other] of round.active){
+     if(now>=other.until){if(other.correct)state.missed++;continue;}
+     round.retreats.set(hole,{...other,until:now+retreatTime});
+     interrupted.push({text:other.text,correct:other.correct});
+   }
+   round.active.clear();round.queue.unshift(...interrupted);
+ }
+ else{state.wrong++;state.feedback='Yanlış! 1 can gitti.';loseLives(state,1);}
  return target.correct;
 }
 export function resumePool(round,delta){
  round.nextSpawn+=delta;
+ if(round.penaltyUntil)round.penaltyUntil+=delta;
+ for(const target of round.retreats.values())target.until+=delta;
  for(const target of round.active.values()){target.from+=delta;target.until+=delta;}
  for(const hit of round.reactions.values())hit.until+=delta;
 }

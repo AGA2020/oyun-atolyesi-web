@@ -1,5 +1,5 @@
 import {shuffle,themes} from './model.js?v=sahne1';
-import {buildMolePool,startPool,stepPool,strikePool,resumePool,MOLE_HOLES} from './mole-round.js?v=sahne2';
+import {buildMolePool,startPool,stepPool,strikePool,resumePool,MOLE_HOLES,MOLE_WRONG_WAIT} from './mole-round.js?v=ceza1';
 import {createMoleAudio} from './mole-audio.js?v=ses1';
 
 const audio=createMoleAudio();
@@ -26,11 +26,11 @@ function metric(el,label,value){
  const m=el('div',undefined,'mole-metric');m.append(el('span',label),el('b',value));return m;
 }
 export function createMole(rows=[]){
- return {pool:buildMolePool(rows),round:null,missed:0,lives:null,duration:null,meter:null,index:0,score:0,wrong:0,phase:'ready',pace:'normal',pausedAt:null,deadline:null,nextAt:0,queue:[],current:null,hole:-1,feedback:'',timer:null,clock:null,impact:null};
+ return {pool:buildMolePool(rows),round:null,missed:0,lives:null,duration:null,meter:null,penaltyClock:null,index:0,score:0,wrong:0,phase:'ready',pace:'normal',pausedAt:null,deadline:null,nextAt:0,queue:[],current:null,hole:-1,feedback:'',timer:null,clock:null,impact:null};
 }
 export function stopMole(state){
  if(state?.timer!=null){clearInterval(state.timer);state.timer=null}
- if(state){state.clock=null;state.meter=null;}
+ if(state){state.clock=null;state.meter=null;state.penaltyClock=null;}
 }
 export function nextMole(state,row,random=Math.random){
  if(!state.queue.length){
@@ -74,10 +74,11 @@ export function resumeMole(state,now=Date.now()){
 export function stepMole(state,rows,now=Date.now(),random=Math.random){
  if(state.phase==='paused')return false;
  if(state.round)return state.phase==='play'&&stepPool(state,molePaces[state.pace],now,random);
+ if(state.phase==='play'&&overdue(state,now)){state.phase='time';state.impact=null;return true;}
  if(state.impact&&now<state.impact.until)return false;
  if(state.impact){
+   if(state.impact.penalty)state.feedback='';
    state.impact=null;
-   if(state.phase==='play'&&overdue(state,now))state.phase='time';
    return true;
  }
  if(state.phase!=='play')return false;
@@ -106,7 +107,8 @@ export function strikeMole(state,rows,expected,now=Date.now(),random=Math.random
  if(now>=state.nextAt)return false; // A target that has ducked below the ground cannot score.
  const hole=state.hole,oldIndex=state.index;
  const correct=hitMole(state,rows,random);
- state.impact={hole,correct,oldIndex,text:expected.text,until:now+hitPause};
+ state.impact={hole,correct,oldIndex,text:expected.text,penalty:!correct,until:now+(correct?hitPause:MOLE_WRONG_WAIT)};
+ if(!correct)state.feedback='Yanlış! Yeni köstebekleri bekle.';
  state.nextAt=state.impact.until+stay(state);
  return true;
 }
@@ -119,6 +121,8 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme}){
  box.dataset.phase=displayPhase;
  const milliseconds=()=>Math.max(0,st.deadline-(st.pausedAt??Date.now()));
  const seconds=()=>Math.ceil(milliseconds()/1000);
+ const penaltyEnd=()=>st.round?.penaltyUntil||(st.impact?.penalty?st.impact.until:0);
+ const penaltyText=()=>`Yeni çıkış: ${(Math.max(0,penaltyEnd()-Date.now())/1000).toFixed(1).replace('.',',')} sn`;
  const focus=id=>doc.getElementById(id)?.focus({preventScroll:true});
  const focusTarget=()=>{const target=doc.querySelector('#game .mole-target:is(button)')?.id;focus(target||'mole-status');};
  const refresh=preferred=>{
@@ -149,6 +153,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme}){
    st.timer=setInterval(()=>{
      if(st.clock)st.clock.textContent=`Kalan: ${seconds()} sn`;
      if(st.meter)st.meter.value=milliseconds();
+     if(st.penaltyClock)st.penaltyClock.textContent=penaltyText();
      if(stepMole(st,g.rows)){beforeRedraw();refresh();}
    },80);
  };
@@ -237,11 +242,15 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme}){
    const hole=el('div',undefined,'mole-hole');
    const hit=st.round?st.round.reactions.get(i):(st.impact?.hole===i?st.impact:null);
    const expected=st.round?st.round.active.get(i):(!st.impact&&i===st.hole?st.current:null);
+   const retreat=st.round?.retreats.get(i);
    if(hit){
      const impact=el('span',undefined,'mole-target mole-reaction');
-     impact.dataset.hit=hit.correct?'good':'bad';impact.setAttribute('aria-hidden','true');
+     impact.dataset.hit=hit.correct?'good':'bad';if(hit.penalty)impact.dataset.penalty='true';impact.setAttribute('aria-hidden','true');
      impact.append(portrait(el,hit.correct?'bonk':'startled',g.theme),el('span',hit.text,'mole-label'),el('span',hit.correct?'+'+(hit.points??1):'×','mole-hit-badge'));
      hole.append(impact);
+   }else if(retreat){
+     const sinking=el('span',undefined,'mole-target mole-retreat');sinking.setAttribute('aria-hidden','true');
+     sinking.append(portrait(el,'normal',g.theme),el('span',retreat.text,'mole-label'));hole.append(sinking);
    }else if(expected){
      const strike=()=>{
        if(st.round){
@@ -278,6 +287,8 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme}){
  const feedback=el('p',st.feedback||'Yalnız doğru cevaba dokun.','mole-feedback'+kind);
  feedback.id='mole-status';feedback.tabIndex=-1;feedback.setAttribute('role','status');
  const footer=el('div',undefined,'mole-footer');footer.append(feedback);
+ st.penaltyClock=penaltyEnd()?el('span',penaltyText(),'mole-penalty-clock'):null;
+ if(st.penaltyClock){st.penaltyClock.setAttribute('aria-hidden','true');footer.append(st.penaltyClock);}
  if(!st.pool&&st.deadline===null){
    const skip=button('Sonraki köstebek',()=>{
      if(st.impact)return;
