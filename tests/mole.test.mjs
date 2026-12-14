@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {createMole,molePaces,pauseMole,resumeMole,setMoleSetup,startMole,stepMole} from '../mole.js';
+import {createMole,molePaces,pauseMole,resumeMole,setMoleSetup,startMole,stepMole,warmMoleScene} from '../mole.js';
 import {buildMolePool,MOLE_HOLES,MOLE_WRONG_WAIT,strikePool,poolReview} from '../mole-round.js';
 import {initialMoleView,needsLandscape,enterMoleLandscape,leaveMoleFullscreen,runPendingMolePlay} from '../mole-display.js';
 
@@ -196,4 +196,24 @@ test('yön beklerken Telefon’a geçmek aynı turu yalnızca bir kez başlatır
  session.moleView='board';session.molePending=()=>n++;
  assert.equal(runPendingMolePlay(session,needsLandscape('board',800,390)),true);
  assert.equal(n,2);
+});
+
+test('yalnız seçilen sahnenin oyun görselleri önden alınır ve paylaşılır',()=>{
+ const requests=[];
+ class Image{
+   set src(url){requests.push({src:new URL(url).pathname.split('/').pop(),img:this});}
+ }
+ const doc={defaultView:{Image}};
+ warmMoleScene(doc,'space');warmMoleScene(doc,'space');
+ assert.equal(requests.length,6);
+ assert.ok(requests.every(({src,img})=>!src.includes('snow')&&img.fetchPriority==='low'));
+ requests.forEach(({img},i)=>i===0?img.onerror():img.onload());
+ warmMoleScene(doc,'space');
+ assert.equal(requests.length,7);
+ assert.equal(requests[6].src,requests[0].src);
+ warmMoleScene(doc,'winter');
+ assert.equal(requests.length,13);
+ assert.equal(requests.filter(({src})=>src==='mole-snow-puff.svg').length,1);
+ warmMoleScene(doc,'forest');warmMoleScene(doc,'night');
+ assert.equal(requests.length,15);
 });

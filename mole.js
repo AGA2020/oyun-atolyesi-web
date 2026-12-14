@@ -16,10 +16,30 @@ const worlds={
 };
 const featuredThemes=['forest','space','winter'], otherThemes=['night','sun','berry','ocean'];
 const faces={normal:'mole-mascot.svg',bonk:'mole-bonk.svg',startled:'mole-startled.svg'};
+const sceneryAssets={
+ space:['mole-lunar-bed.svg','mole-lunar-crater.svg','mole-lunar-rim.svg','mole-lunar-dust.svg'],
+ winter:['mole-snow-bank.svg','mole-snow-tunnel.svg','mole-snow-lip.svg','mole-snow-puff.svg']
+};
+const faceFile=(face,world)=>(world==='space'||world==='winter'?world+'-':'')+faces[face];
+const warmedScenes=new WeakMap();
+export function warmMoleScene(doc,world){
+ const Image=doc.defaultView?.Image;
+ if(!Image)return;
+ const known=warmedScenes.get(doc)??new Map();
+ warmedScenes.set(doc,known);
+ // Keep fetches alive until they settle, and reuse assets across games.
+ for(const file of [faceFile('bonk',world),faceFile('startled',world),...(Object.hasOwn(sceneryAssets,world)?sceneryAssets[world]:[])]){
+   if(known.has(file))continue;
+   const img=new Image();
+   known.set(file,img);img.fetchPriority='low';
+   img.onload=()=>known.set(file,null);
+   img.onerror=()=>known.delete(file);
+   img.src=new URL(file,import.meta.url).href;
+ }
+}
 function portrait(el,face='normal',world){
  const img=el('img',undefined,'mole-mascot');
- const file=world==='space'||world==='winter'?world+'-'+faces[face]:faces[face];
- img.src=new URL(file,import.meta.url).href;
+ img.src=new URL(faceFile(face,world),import.meta.url).href;
  img.alt='';img.decoding='async';img.draggable=false;return img;
 }
 function metric(el,label,value){
@@ -178,6 +198,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
    audio.play('start');arm();redraw();scrollToPlay();if(st.round)focusTarget();else focus('mole-target');
  };
  if(displayPhase==='ready'){
+   warmMoleScene(doc,g.theme);
    const lobby=el('div',undefined,'mole-lobby'),copy=el('div',undefined,'mole-copy');
    copy.append(el('p',symbol+' '+world,'mole-kicker'),el('h2','Köstebek Vurmaca','mole-display'),
      el('p',st.pool?'Hedefe uyan köstebekleri yakala. Diğerlerini bırak.':'Doğru cevabı taşıyan köstebeği yakala. Yanlış köstebekler kısa süre sonra saklanır.','mole-lead'));
