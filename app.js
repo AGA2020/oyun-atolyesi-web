@@ -2,8 +2,8 @@ import {libraryKey,openLibrary} from './library.js?v=sahne1';
 import {findGames} from './game-search.js?v=1';
 import {types,themes,checkedGame,parseRows,printRows,parseImport,choiceTypes,moleOnlyTheme} from './model.js?v=sahne1';
 import {examples,modeHelp} from './extra-games.js?v=havuz1';
-import {createMole,renderMole,stopMole,pauseMole} from './mole.js?v=ceza1';
-import {buildMolePool} from './mole-round.js?v=ceza1';
+import {createMole,renderMole,stopMole,pauseMole} from './mole.js?v=ayar1';
+import {buildMolePool} from './mole-round.js?v=ayar1';
 import {createMatch,renderMatch} from './match.js?v=match1';
 import {createQuiz,createTruth,retryMissed,renderQuiz} from './quiz.js?v=retry1';
 import {createDeck,renderDeck} from './deck.js?v=cards1';
@@ -253,10 +253,10 @@ applyImport.onclick=async ()=>{
  finally{if(revision===importGeneration&&stagedImport)applyImport.disabled=false}
 };
 $('play').onclick=()=>editAction(()=>start(draft()));
-function start(g,origin='editor',focusId=null,restoreY=window.scrollY){
+function start(g,origin='editor',focusId=null,restoreY=window.scrollY,moleSetup){
  stopMole(run?.mole);stopWheel(run?.wheel);
  document.body.dataset.playing=g.type;setView('game');
- run={g,origin,focusId,restoreY,order:g.type==='order'?createOrder(g.rows):null,sort:g.type==='sort'?createSort(g.rows):null,deck:g.type==='flash'?createDeck(g.rows):null,boxes:g.type==='box'?createBoxes(g.rows):null,wheel:g.type==='wheel'?createWheel(g.rows):null,quiz:g.type==='quiz'?createQuiz(g.rows):g.type==='tf'?createTruth(g.rows):null,match:g.type==='match'?createMatch(g.rows):null,mole:g.type==='mole'?createMole(g.rows):null};
+ run={g,origin,focusId,restoreY,order:g.type==='order'?createOrder(g.rows):null,sort:g.type==='sort'?createSort(g.rows):null,deck:g.type==='flash'?createDeck(g.rows):null,boxes:g.type==='box'?createBoxes(g.rows):null,wheel:g.type==='wheel'?createWheel(g.rows):null,quiz:g.type==='quiz'?createQuiz(g.rows):g.type==='tf'?createTruth(g.rows):null,match:g.type==='match'?createMatch(g.rows):null,mole:g.type==='mole'?createMole(g.rows,moleSetup):null};
  $('editor').hidden=true;$('play').hidden=true;$('game').hidden=false;render();$('runTitle').focus({preventScroll:true});window.scrollTo(0,0);
 }
 function render(){
@@ -269,7 +269,7 @@ function render(){
  if(g.type==='box')top.classList.add('vault-top');
  if(g.type==='order'||g.type==='sort')top.classList.add('puzzle-top');
  const box=el('div',undefined,'playbox');box.style.setProperty('--bg',themes[g.theme][1]);box.style.setProperty('--fg',themes[g.theme][2]);root.append(box);
- const ui={el,button,redraw:render,restart:()=>start(g,origin,focusId,restoreY)};
+ const ui={el,button,redraw:render,restart:moleSetup=>start(g,origin,focusId,restoreY,run.mole?moleSetup:undefined)};
  if(run.order)return renderOrder(g,run.order,box,ui);
  if(run.sort)return renderSort(g,run.sort,box,{...ui,retry:()=>{
    const next=retrySort(run.sort);

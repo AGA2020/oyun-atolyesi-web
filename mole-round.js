@@ -43,7 +43,7 @@ function spawn(round,pace,now,random){
  round.waveLeft--;
  round.nextSpawn=round.waveLeft>0?now+cadence(pace,random()):Infinity;
 }
-function loseLives(state,count){
+export function loseLives(state,count){
  if(state.lives===null)return;
  state.lives=Math.max(0,state.lives-count);
  if(!state.lives)state.phase='lost';

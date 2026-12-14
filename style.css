@@ -257,7 +257,6 @@ body:has(.mole-stage:is([data-world=space],[data-world=winter])) .mole-top butto
 .mole-time-track::-webkit-progress-value{background:var(--glow);border-radius:1rem}
 .mole-time-track::-moz-progress-bar{background:var(--glow);border-radius:1rem}
 .mole-lives{display:flex;align-items:center;gap:.2rem;color:#ffd0d6;background:#111a34e6;border:1px solid #ffffff59;border-radius:999px;padding:.16rem .46rem;font-weight:850}
-.mole-arcade-note{font-size:.82rem;line-height:1.3;color:#fff0cb;text-shadow:0 1px 4px #182336;margin:.34rem 0 0}
 .mole-stage[data-phase=play] .mole-question{
  position:relative;z-index:1;width:fit-content;min-width:min(14rem,100%);max-width:min(90%,39rem);
  margin:.6rem auto .22rem;padding:.35rem clamp(.9rem,3vw,2rem) .44rem;
@@ -331,3 +330,13 @@ body:has(.mole-stage:is([data-world=space],[data-world=winter])) .mole-top butto
 .mole-reaction[data-penalty=true] .mole-hit-badge{animation:mole-error-sign 1s ease-out both}
 @keyframes mole-error-sign{0%,52%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.mole-hole .mole-retreat{visibility:hidden}.mole-reaction[data-penalty=true] .mole-hit-badge{animation:none}}
+.mole-round-setup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin:.48rem 0 .25rem}
+.mole-setup-group{min-inline-size:0;margin:0;padding:.32rem .35rem .4rem;background:#171c35c7;border:1px solid #ffffff56;border-radius:.68rem}
+.mole-setup-group legend{color:var(--glow);font-size:.86rem;font-weight:850;padding:0 .22rem}
+.mole-setup-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.23rem}
+.mole-round-setup .mole-setup-choices button{min-width:0;min-height:44px;padding:.24rem .24rem;color:#f5f7ff;background:#26314e;border:1px solid #ffffff64;border-radius:.47rem;line-height:1.13;font-size:clamp(.78rem,1.5vw,.93rem)}
+.mole-round-setup .mole-setup-choices button[aria-pressed=true]{color:#162638;background:var(--glow);border-color:var(--glow);font-weight:850}
+.mole-round-setup .mole-setup-choices button:focus-visible{outline:2px solid white;outline-offset:2px}
+.mole-setup-note{font-size:.82rem;line-height:1.25;min-height:2.1em;color:#fff0cb;text-shadow:0 1px 4px #182336;margin:.33rem 0 .45rem}
+.mole-controls .mole-start{min-inline-size:8.5rem;min-height:44px}
+@media(max-width:360px){.mole-round-setup{gap:.25rem}.mole-setup-group{padding-inline:.22rem}.mole-setup-choices{gap:.17rem}}
