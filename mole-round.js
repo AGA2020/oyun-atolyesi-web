@@ -20,15 +20,20 @@ export function buildMolePool(rows){
  const entries=[...names.values()],correct=entries.filter(item=>item.correct).length;
  return correct>0&&correct<entries.length?{goal,entries,correct}:null;
 }
-export function startPool(state,pace,now,random=Math.random){
+function refill(state,pace,now,random){
  const queue=shuffle(state.pool.entries,random);
  // An opening with one answer and one decoy presents a real choice immediately.
  const good=queue.splice(queue.findIndex(item=>item.correct),1)[0];
  const bad=queue.splice(queue.findIndex(item=>!item.correct),1)[0];
- const round={queue:[...shuffle([good,bad],random),...queue],active:new Map(),reactions:new Map(),nextSpawn:now};
- state.round=round;state.missed=0;
+ const round=state.round;
+ round.queue=[...shuffle([good,bad],random),...queue];
  spawn(round,pace,now,random);spawn(round,pace,now,random);
  round.nextSpawn=now+spawnGap;
+}
+export function startPool(state,pace,now,random=Math.random){
+ state.round={queue:[],active:new Map(),reactions:new Map(),nextSpawn:now};
+ state.missed=0;
+ refill(state,pace,now,random);
 }
 function spawn(round,pace,now,random){
  const open=Array.from({length:holes},(_,i)=>i).filter(i=>!round.active.has(i)&&!round.reactions.has(i));
@@ -45,7 +50,11 @@ export function stepPool(state,pace,now,random=Math.random){
  if(missed){state.missed+=missed;state.feedback='Doğru köstebek kaçtı.';}
  for(const [hole,hit] of round.reactions)
    if(now>=hit.until){round.reactions.delete(hole);changed=true;}
- if(!round.queue.length&&!round.active.size&&!round.reactions.size){state.phase='done';return true;}
+ if(!round.queue.length&&!round.active.size&&!round.reactions.size){
+   if(state.deadline===null)state.phase='done';
+   else refill(state,pace,now,random);
+   return true;
+ }
  if(round.queue.length&&round.active.size<limit&&now>=round.nextSpawn){
    spawn(round,pace,now,random);round.nextSpawn=now+spawnGap;changed=true;
  }

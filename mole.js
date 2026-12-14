@@ -1,5 +1,5 @@
 import {shuffle,themes} from './model.js?v=sahne1';
-import {buildMolePool,startPool,stepPool,strikePool,resumePool} from './mole-round.js?v=havuz1';
+import {buildMolePool,startPool,stepPool,strikePool,resumePool} from './mole-round.js?v=timer1';
 import {createMoleAudio} from './mole-audio.js?v=ses1';
 
 const audio=createMoleAudio();
@@ -91,7 +91,10 @@ export function hitMole(state,rows,random=Math.random){
  if(correct){
    state.score++;state.index++;state.feedback='Doğru! +1 puan';
    state.current=null;state.queue=[];
-   if(state.index===rows.length)state.phase='done';
+   if(state.index===rows.length){
+     if(state.deadline===null)state.phase='done';
+     else state.index=0;
+   }
  }else{state.wrong++;state.feedback='Yanlış! Puan yok.'}
  if(state.phase==='play')nextMole(state,rows[state.index],random);
  return correct;
@@ -194,7 +197,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme}){
    const heading=el('h3',st.phase==='time'?'Süre doldu':`Sonuç: ${st.score} / ${total}`);
    heading.id='mole-result';heading.tabIndex=-1;
    const end=el('div',undefined,'mole-finish');
-   end.append(portrait(el,'normal',g.theme),el('p',symbol+' '+world,'mole-kicker'),heading,el('p',`Doğru: ${st.score} / ${total} · Yanlış dokunuş: ${st.wrong}${st.pool?' · Kaçan doğru: '+st.missed:''}`),button('Yeniden oyna',restart,'primary'),soundControl());
+   end.append(portrait(el,'normal',g.theme),el('p',symbol+' '+world,'mole-kicker'),heading,el('p',`${st.deadline===null?'Doğru: '+st.score+' / '+total:'Puan: '+st.score} · Yanlış dokunuş: ${st.wrong}${st.pool?' · Kaçan doğru: '+st.missed:''}`),button('Yeniden oyna',restart,'primary'),soundControl());
    box.append(end);return;
  }
  const visibleIndex=st.impact?.oldIndex??st.index;

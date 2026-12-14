@@ -24,6 +24,6 @@ Kayıtlı oyunlarda **Paylaş**, düzenleyicide **Diğer → Bağlantıyla payla
 
 ## Tek hedefli Köstebek turu
 
-Bir turda tek yönerge gösterilir; doğru ve yanlış köstebekler ortak havuzdan seçilir. Aynı anda en fazla üç köstebek çıkabilir. Doğru hedef bir puan, yanlış hedef sıfır puandır. Süresiz tur havuz bitince, 45 saniyelik tur süre dolunca veya havuz bitince sona erer.
+Bir turda tek yönerge gösterilir; doğru ve yanlış köstebekler ortak havuzdan seçilir. Aynı anda en fazla üç köstebek çıkabilir. Doğru hedef bir puan, yanlış hedef sıfır puandır. Süresiz tur havuz bitince sona erer. 45 saniyelik turda havuz yeniden karılır ve tur yalnızca sayaç sona erince biter.
 
 Düzenleyicide her satıra aynı hedefi yaz: örneğin `Meyveleri vur! | Elma | Havuç` ve `Meyveleri vur! | Armut | Soğan`. Farklı sorularla yazılmış eski oyunlar kayıt değiştirilmeden eski düzeninde çalışır.
