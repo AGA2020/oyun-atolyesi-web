@@ -1,9 +1,10 @@
-import {selectScience} from './science-games.js?v=unite1';
+import {moleVisualOptions,visualMoleName} from './mole-visuals.js?v=makine1';
+import {selectScience} from './science-games.js?v=makine1';
 import {libraryKey,openLibrary} from './library.js?v=sahne1';
 import {findGames} from './game-search.js?v=1';
 import {types,themes,checkedGame,parseRows,printRows,parseImport,choiceTypes,moleOnlyTheme} from './model.js?v=sahne1';
 import {examples,modeHelp} from './extra-games.js?v=havuz1';
-import {createMole,renderMole,stopMole,pauseMole} from './mole.js?v=pop1';
+import {createMole,renderMole,stopMole,pauseMole} from './mole.js?v=makine1';
 import {compactBoard,initialMoleView,needsLandscape,enterMoleLandscape,leaveMoleFullscreen,runPendingMolePlay} from './mole-display.js?v=yon2';
 import {buildMolePool} from './mole-round.js?v=rapor1';
 import {blankMoleLists,readMoleLists,moleRowsFromLists} from './mole-editor.js?v=liste1';
@@ -42,6 +43,22 @@ let moleListsActive=false;
 const getMoleLists=()=>({goal:$('moleGoal').value,correct:$('moleCorrect').value,incorrect:$('moleIncorrect').value});
 const hasMoleContent=()=>Object.values(getMoleLists()).some(value=>value.trim());
 const editingMoleLists=()=>type==='mole'&&moleListsActive;
+const visualOptions=moleVisualOptions();
+$('moleVisualPick').replaceChildren(...visualOptions.map(({name,token})=>{const option=el('option',name);option.value=token;return option;}));
+function addVisualAnswer(field,other){
+ if(!editingMoleLists())return;
+ const token=$('moleVisualPick').value, target=$(field), opp=$(other);
+ const name=visualMoleName(token);
+ const includes=input=>input.value.split(/\r?\n/u).some(line=>visualMoleName(line.trim()).toLocaleLowerCase('tr')===name.toLocaleLowerCase('tr'));
+ if(includes(opp)){setVisualNotice(name+' diğer listede var.');return;}
+ if(includes(target)){setVisualNotice(name+' zaten bu listede.');return;}
+ const previous=target.value.trimEnd();
+ target.value=previous?(previous+'\n'+token):token;
+ setVisualNotice(name+' eklendi.');
+}
+const setVisualNotice=text=>$('moleVisualNotice').textContent=text;
+$('moleVisualCorrect').onclick=()=>addVisualAnswer('moleCorrect','moleIncorrect');
+$('moleVisualIncorrect').onclick=()=>addVisualAnswer('moleIncorrect','moleCorrect');
 function fingerprint(){return JSON.stringify([$('title').value,editingMoleLists()?getMoleLists():$('rows').value,type,theme])}
 function setMoleLists(value){
  moleListsActive=!!value;

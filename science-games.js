@@ -44,10 +44,12 @@ export const scienceUnits={
     ['Sudaki kalemin kırık görünmesi','Havuzun olduğundan sığ görünmesi','Büyütecin yazıyı büyük göstermesi'],['Düz aynada yüzünü görmek','Duvara gölge düşmesi','Siyah bezin ışığı soğurması'])))
  ],
  8:[
-  unit('basit-makineler','Yaşamı Kolaylaştıran Kuvvet',
+  unit('basit-makineler','Basit Makineler',
    topic('makineler',scienceGames[8]),
    topic('kaldiraclar',activity('8-kaldirac','Kaldıraç örnekleri','forest','Kaldıraç örneklerini vur!',
-    ['Tahterevalli','Levye','Kerpeten','Makas'],['Vida','Sabit makara','Eğik düzlem','Dişli çark']))),
+    ['Tahterevalli','Levye','Kerpeten','Makas'],['Vida','Sabit makara','Eğik düzlem','Dişli çark'])),
+   topic('cizimli-kaldiraclar',activity('8-cizimli-kaldirac','Kaldıraçları tanı · Görselli','forest','Çizimlerdeki kaldıraçları vur!',
+    ['[görsel:tahterevalli]','[görsel:levye]','[görsel:makas]'],['[görsel:vida]','[görsel:sabit makara]','[görsel:eğik düzlem]']))),
   unit('iklim','Mevsimler ve İklim',
    topic('hava-olaylari',activity('8-hava','Hava olayları ve iklim','winter','Günlük hava durumunu anlatan ifadeleri vur!',
     ['Bugün Trabzon’da yağmur var','Yarın Ankara’da kar bekleniyor','Şu anda İzmir’de kuvvetli rüzgâr var'],['Akdeniz’de yazlar genellikle sıcak ve kurak geçer','Doğu Anadolu’da kış ortalamaları düşüktür','Karadeniz kıyıları yıl boyunca görece yağışlıdır'])))

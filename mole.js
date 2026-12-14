@@ -1,4 +1,4 @@
-import {visualMoleAnswer,visualMoleName} from './mole-visuals.js?v=fen1';
+import {visualMoleAnswer,visualMoleName} from './mole-visuals.js?v=makine1';
 import {shuffle,themes} from './model.js?v=sahne1';
 import {buildMolePool,startPool,stepPool,strikePool,resumePool,MOLE_HOLES,MOLE_WRONG_WAIT,loseLives,poolReview,noteMoleStreak} from './mole-round.js?v=seri1';
 import {createMoleAudio} from './mole-audio.js?v=pop1';

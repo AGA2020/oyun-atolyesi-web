@@ -27,7 +27,11 @@
  <div id="moleLists" class="mole-editor-lists" hidden>
    <label for="moleGoal">Hedef</label><input id="moleGoal" maxlength="500" placeholder="Örn. Meyveleri vur!" disabled>
    <p class="muted small" id="moleListHelp">Her satıra bir köstebek yaz. İki liste aynı uzunlukta olmak zorunda değil.</p>
-   <details class="editor-format"><summary>Görselli cevaplar</summary><p class="small muted">Bir satıra <code>[görsel:ay]</code> yazarsan adı yerine çizimi görünür. Hazır görseller: Güneş, Dünya, Ay, Mars, Satürn, Jüpiter.</p></details>
+   <details class="editor-format"><summary>Görselli cevaplar</summary>
+     <label for="moleVisualPick">Hazır çizim</label><select id="moleVisualPick"></select>
+     <div class="tools"><button type="button" id="moleVisualCorrect">Doğruya ekle</button><button type="button" id="moleVisualIncorrect">Yanlışa ekle</button></div>
+     <p class="small muted" id="moleVisualNotice" role="status"></p>
+   </details>
    <div class="mole-editor-pairs">
      <div><label for="moleCorrect">Doğru köstebekler</label><textarea id="moleCorrect" rows="5" aria-describedby="moleListHelp" placeholder="Elma&#10;Armut&#10;Kiraz" disabled></textarea></div>
      <div><label for="moleIncorrect">Yanlış köstebekler</label><textarea id="moleIncorrect" rows="5" aria-describedby="moleListHelp" placeholder="Havuç&#10;Patates&#10;Soğan" disabled></textarea></div>
@@ -51,4 +55,4 @@
 <label for="shareLink">Paylaşılabilir bağlantı</label><input id="shareLink" type="url" readonly><p id="shareStatus" class="small" role="status"></p>
 <div class="tools"><button id="copyShareLink" class="primary" type="button" disabled>Bağlantıyı kopyala</button></div>
 </form></dialog>
-<script type="module" src="app.js?v=pop1"></script></body></html>
+<script type="module" src="app.js?v=makine1"></script></body></html>

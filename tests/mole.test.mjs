@@ -314,7 +314,7 @@ test('Fen ünite ve konu seçimleri yalnızca ilgili oyuna gider',async()=>{
      assert.ok(!allIds.has(topic.game.id));allIds.add(topic.game.id);
    }
  }
- assert.equal(allIds.size,12);
+ assert.equal(allIds.size,13);
  assert.equal(selectScience('6','elektrik','yalitkanlar').topic.game.title,'Elektrik yalıtkanları');
  assert.equal(selectScience('6','yansima','yalitkanlar').topic.game.title,'Düzgün yansıma');
  assert.equal(selectScience('8','yansima','duzgun-yansima').topic.game.title,'Basit makineler');
@@ -371,4 +371,16 @@ test('çıkış sesleri kısa aralıkta üst üste binmez ve sessiz ayarı korun
  assert.deepEqual([pitches[0],pitches[2],pitches[4]],[330,390,320]);
  assert.ok([1,2,3].every(i=>moleCue('rise'+i).tones.every(t=>t[3]+t[4]<.15)));
  audio.toggle();time=900;assert.equal(audio.emerge(),false);
+});
+
+test('sekizinci sınıfta çizimli kaldıraç turu altı farklı çizim kullanır',async()=>{
+ const {selectScience}=await import('../science-games.js');
+ const {visualMoleAnswer,moleVisualOptions}=await import('../mole-visuals.js');
+ const choice=selectScience(8,'basit-makineler','cizimli-kaldiraclar');
+ assert.equal(choice.unit.label,'Basit Makineler');
+ const pool=buildMolePool(choice.topic.game.rows);
+ assert.equal(pool.correct,3);
+ assert.equal(pool.entries.length,6);
+ assert.ok(pool.entries.every(({text})=>visualMoleAnswer(text)?.src));
+ assert.equal(moleVisualOptions().length,12);
 });
