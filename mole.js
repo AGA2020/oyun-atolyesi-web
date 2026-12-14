@@ -1,5 +1,5 @@
 import {shuffle,themes} from './model.js?v=sahne1';
-import {buildMolePool,startPool,stepPool,strikePool,resumePool,MOLE_HOLES,MOLE_WRONG_WAIT,loseLives} from './mole-round.js?v=kis1';
+import {buildMolePool,startPool,stepPool,strikePool,resumePool,MOLE_HOLES,MOLE_WRONG_WAIT,loseLives,poolReview} from './mole-round.js?v=rapor1';
 import {createMoleAudio} from './mole-audio.js?v=ses1';
 
 const audio=createMoleAudio();
@@ -235,7 +235,40 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
    const heading=el('h3',st.phase==='lost'?'Canlar bitti':st.phase==='time'?'Süre doldu':points?'Tur bitti':`Sonuç: ${st.score} / ${total}`);
    heading.id='mole-result';heading.tabIndex=-1;
    const end=el('div',undefined,'mole-finish');
-   end.append(portrait(el,'normal',g.theme),el('p',symbol+' '+world,'mole-kicker'),heading,el('p',`${points?'Puan: '+st.score:'Doğru: '+st.score+' / '+total} · Yanlış dokunuş: ${st.wrong}${st.pool||st.lives!==null?' · Kaçan doğru: '+st.missed:''}`),button('Yeniden oyna',()=>restart({setup:st.setup,pace:st.pace}),'primary'),soundControl());
+   end.append(portrait(el,'normal',g.theme),el('p',symbol+' '+world,'mole-kicker'),heading);
+   const review=poolReview(st);
+   if(review){
+     end.classList.add('mole-summary');
+     const stats=el('div',undefined,'mole-result-stats');
+     for(const [label,value,kind] of [['Puan',st.score,'score'],['Doğru vuruş',review.right,'right'],
+       ['Yanlış vuruş',st.wrong,'wrong'],['Kaçan doğru',st.missed,'missed']]){
+       const stat=el('div',undefined,'mole-result-stat');stat.dataset.kind=kind;
+       stat.append(el('span',label),el('strong',String(value)));stats.append(stat);
+     }
+     end.append(stats);
+     if(review.wrong.length||review.missed.length){
+       const details=el('details',undefined,'mole-result-review');
+       details.append(el('summary','Yanlışlara ve kaçanlara bak'));
+       const groups=el('div',undefined,'mole-review-groups');
+       for(const [title,items,kind] of [['Yanlış vurdukların',review.wrong,'wrong'],['Kaçırdığın doğrular',review.missed,'missed']]){
+         if(!items.length)continue;
+         const group=el('section',undefined,'mole-review-group');group.dataset.kind=kind;
+         const list=el('ul',undefined,'mole-review-items');
+         for(const [text,count] of items){
+           const item=el('li');item.append(el('span',text));
+           if(count>1)item.append(el('span','×'+count,'mole-review-count'));
+           list.append(item);
+         }
+         group.append(el('h4',title),list);groups.append(group);
+       }
+       details.append(groups);end.append(details);
+     }
+   }else{
+     end.append(el('p',`${points?'Puan: '+st.score:'Doğru: '+st.score+' / '+total} · Yanlış dokunuş: ${st.wrong}${st.lives!==null?' · Kaçan doğru: '+st.missed:''}`));
+   }
+   const controls=el('div',undefined,'tools mole-result-controls');
+   controls.append(button('Yeniden oyna',()=>restart({setup:st.setup,pace:st.pace}),'primary'),soundControl());
+   end.append(controls);
    box.append(end);return;
  }
  const visibleIndex=st.impact?.oldIndex??st.index;

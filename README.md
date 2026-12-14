@@ -39,3 +39,5 @@ Köstebek Vurmaca’nın üstündeki **Telefon / Akıllı tahta** seçimi sadece
 Ay Üssü sahnesinde delikler kaya krateri, cevap levhaları uzay göstergesi olarak çizildi. Vuruş ay tozu ve bulunduğu delikte puanla, yanlış vuruş da kraterin yanında geri sayımla gösterilir. Kış Şenliği kendi kar ve ahşap görsellerini korur.
 
 Köstebek’in süre, can, dalga, yanlış vuruş ve yatay görünüm kontrolleri: `node --test tests/mole.test.mjs`.
+
+Köstebek’in tek hedefli turlarında sonuç ekranı puanı, doğru vuruşu, yanlış vuruşu ve kaçan doğru hedefleri ayrı gösterir. Yanlış vurulan veya kaçan öğeler tur sonunda incelenebilir; bu döküm tarayıcıda turla birlikte tutulur, kaydedilmez veya gönderilmez.

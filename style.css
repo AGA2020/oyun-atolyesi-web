@@ -602,3 +602,26 @@ body[data-playing=mole]:has(#game[data-mole-view=board]) main{max-width:106rem}
  #game[data-mole-view=board] .mole-stage[data-world=space][data-phase=play] .mole-hole::before,
  #game[data-mole-view=board] .mole-stage[data-world=space][data-phase=play] .mole-hole::after{inset-inline:13%}
 }
+
+/* Finish recap: distinguish score, decisions, and missed opportunities. */
+.mole-finish.mole-summary{width:min(100%,43rem);margin:.5rem auto;gap:.62rem}
+.mole-stage .mole-summary{border:1px solid #ffffff3e;border-radius:1rem;background:#141c32da;box-shadow:0 .7rem 2.2rem #11142959}
+.mole-summary>img.mole-mascot{width:clamp(3.75rem,10vw,6rem)}
+.mole-result-stats{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.38rem}
+.mole-result-stat{display:grid;place-items:center;gap:.14rem;min-width:0;min-height:3.4rem;padding:.22rem .31rem;border:1px solid #8092b177;border-radius:.67rem;background:#232d48;font-weight:750}
+.mole-result-stat span{font-size:.77rem;line-height:1.13;color:#e9eeff;text-align:center}
+.mole-result-stat strong{font-size:clamp(1.15rem,3vw,1.65rem);font-variant-numeric:tabular-nums;line-height:1.06;color:#f6faff}
+.mole-result-stat[data-kind=score]{border-color:var(--glow);background:#2c3b4d}
+.mole-result-stat:is([data-kind=score],[data-kind=right]) strong{color:var(--glow)}
+.mole-result-stat[data-kind=wrong] strong{color:#ffc1cb}
+.mole-result-stat[data-kind=missed] strong{color:#ffe5a8}
+.mole-result-review{width:100%;text-align:left;min-width:0;background:#1e2944;border:1px solid #8092b177;border-radius:.67rem;padding:.06rem .64rem}
+.mole-result-review summary{cursor:pointer;font-weight:800;min-height:44px;align-content:center;color:#f7faff}
+.mole-result-review summary:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.mole-review-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr));gap:.38rem .72rem;padding:.23rem .08rem .6rem}
+.mole-review-group h4{margin:.12rem 0 .31rem;font-size:.82rem;color:#ffe5a8}
+.mole-review-group[data-kind=wrong] h4{color:#ffc1cb}
+.mole-review-items{list-style:none;margin:0;padding:0;max-height:11rem;overflow:auto;overscroll-behavior:contain}
+.mole-review-items li{display:flex;justify-content:space-between;gap:.55rem;padding:.29rem .4rem;border-top:1px solid #ffffff21;min-width:0;font-size:.86rem;overflow-wrap:anywhere}
+.mole-review-count{color:#bdcee8;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mole-result-controls{justify-content:center;margin-top:.15rem}

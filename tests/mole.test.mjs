@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {createMole,molePaces,pauseMole,resumeMole,setMoleSetup,startMole,stepMole} from '../mole.js';
-import {buildMolePool,MOLE_HOLES,MOLE_WRONG_WAIT,strikePool} from '../mole-round.js';
+import {buildMolePool,MOLE_HOLES,MOLE_WRONG_WAIT,strikePool,poolReview} from '../mole-round.js';
 import {initialMoleView,needsLandscape,enterMoleLandscape,leaveMoleFullscreen} from '../mole-display.js';
 
 const random=()=>.4;
@@ -130,4 +130,25 @@ test('yatay kilit desteklenmezse oturum başlatma engeli hâlâ çalışır',asy
  await enterMoleLandscape(session,{async requestFullscreen(){throw new Error('unsupported');}},()=>true,doc,orientation);
  assert.ok(!session.fullscreenRequest);
  assert.ok(needsLandscape('board',390,780));
+});
+
+test('tur dökümü yanlış, gerçekten kaçan ve doğru vuruşu ayrı sayar',()=>{
+ const state=make(),time=findWrongWindow(state);
+ const entries=[...state.round.active.values()],wrong=entries.find(t=>!t.correct);
+ assert.equal(strikePool(state,wrong,time+10),false);
+ const immediate=poolReview(state);
+ assert.deepEqual(immediate.wrong,[[wrong.text,1]]);
+ assert.equal(immediate.right,0);
+ assert.equal(immediate.missed.reduce((sum,[,n])=>sum+n,0),state.missed);
+ const end=time+10+MOLE_WRONG_WAIT;
+ for(let t=end;t<end+9000;t+=100){
+   stepMole(state,rows,t,random);
+   const correct=[...state.round.active.values()].find(target=>target.correct);
+   if(correct){assert.equal(strikePool(state,correct,t+1),true);break;}
+ }
+ const report=poolReview(state);
+ assert.equal(report.right,1);assert.equal(state.score,1);
+ assert.deepEqual(report.wrong,[[wrong.text,1]]);
+ assert.equal(report.missed.reduce((sum,[,n])=>sum+n,0),state.missed);
+ assert.equal(poolReview(createMole([['A','Elma','Turp'],['B','Armut','Soğan']])),null);
 });
