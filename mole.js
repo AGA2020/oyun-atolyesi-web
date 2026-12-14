@@ -397,6 +397,10 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,retryM
  const fieldWrap=el('div',undefined,'mole-arena');
  fieldWrap.append(el('i',undefined,'mole-deco left'),el('i',undefined,'mole-deco right'));
  const field=el('div',undefined,'mole-field');field.setAttribute('aria-label','Köstebek bahçesi');
+ // Budget room for long text before the first target appears, not per wave.
+ field.dataset.answerLayout=g.rows.some(row=>row.slice(1).some(
+   answer=>answer.length>22&&!visualMoleAnswer(answer)
+ ))?'text':'standard';
  const scenery=g.theme==='winter'||g.theme==='space';
  const cells=Array.from({length:holes},()=>el('div',undefined,'mole-hole'));
  const currentVisual=Array(holes);
