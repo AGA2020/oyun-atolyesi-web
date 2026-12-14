@@ -264,8 +264,8 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
  const fieldWrap=el('div',undefined,'mole-arena');
  fieldWrap.append(el('i',undefined,'mole-deco left'),el('i',undefined,'mole-deco right'));
  const field=el('div',undefined,'mole-field');field.setAttribute('aria-label','Köstebek bahçesi');
- const winter=g.theme==='winter';
- const penaltyHole=winter?(st.round?.penaltyHole??(st.impact?.penalty?st.impact.hole:null)):null;
+ const scenery=g.theme==='winter'||g.theme==='space';
+ const penaltyHole=scenery?(st.round?.penaltyHole??(st.impact?.penalty?st.impact.hole:null)):null;
  st.penaltyClock=penaltyEnd()?el('span',penaltyText(),'mole-penalty-clock'):null;
  if(st.penaltyClock)st.penaltyClock.setAttribute('aria-hidden','true');
  for(let i=0;i<holes;i++){
@@ -277,9 +277,9 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
      const impact=el('span',undefined,'mole-target mole-reaction');
      impact.dataset.hit=hit.correct?'good':'bad';if(hit.penalty)impact.dataset.penalty='true';impact.setAttribute('aria-hidden','true');
      impact.append(portrait(el,hit.correct?'bonk':'startled',g.theme),el('span',hit.text,'mole-label'),el('span',hit.correct?'+'+(hit.points??1):'×','mole-hit-badge'));
-     if(winter){
+     if(scenery){
        impact.style.setProperty('--hit-age',Math.max(0,Date.now()-hit.at)+'ms');
-       if(hit.correct)impact.append(el('span',undefined,'mole-snow-puff'));
+       if(hit.correct)impact.append(el('span',undefined,g.theme==='winter'?'mole-snow-puff':'mole-lunar-dust'));
      }
      hole.append(impact);
    }else if(retreat){

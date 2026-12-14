@@ -1,0 +1,133 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {createMole,molePaces,pauseMole,resumeMole,setMoleSetup,startMole,stepMole} from '../mole.js';
+import {buildMolePool,MOLE_HOLES,MOLE_WRONG_WAIT,strikePool} from '../mole-round.js';
+import {initialMoleView,needsLandscape,enterMoleLandscape,leaveMoleFullscreen} from '../mole-display.js';
+
+const random=()=>.4;
+const rows=[['Meyveleri vur!','Elma','Havuç'],['Meyveleri vur!','Armut','Biber']];
+function make(duration=45,limited=false){
+ const state=createMole(rows);
+ assert.ok(startMole(state,rows,duration,0,random,limited));
+ return state;
+}
+function fillWave(state){
+ let now=0;
+ while(state.round.waveLeft){now=state.round.nextSpawn;stepMole(state,rows,now,random);}
+ return now;
+}
+function findWrongWindow(state){
+ for(let time=0;time<10000;time+=10){
+   stepMole(state,rows,time,random);
+   if(state.round.active.size>1&&[...state.round.active.values()].some(t=>!t.correct))return time;
+ }
+ throw Error('Testte yanlış hedef ve komşusu aynı anda görünmedi.');
+}
+
+test('tek hedef, iki liste; bağımsız eski sorular karıştırılmaz',()=>{
+ const pool=buildMolePool(rows);
+ assert.equal(pool.goal,'Meyveleri vur!');
+ assert.equal(pool.correct,2);
+ assert.equal(pool.entries.length,4);
+ assert.equal(buildMolePool([rows[0],['Farklı soru','Soğan','Kivi']]),null);
+ assert.equal(buildMolePool([rows[0],['Meyveleri vur!','Havuç','Armut']]),null);
+});
+
+test('lobi ayarları turu başlatmaz ve tekrar oynarken korunur',()=>{
+ for(const duration of [45,null])for(const limited of [true,false]){
+   const state=createMole(rows);setMoleSetup(state,'duration',duration);setMoleSetup(state,'limited',limited);
+   assert.equal(state.phase,'ready');assert.equal(state.round,null);assert.equal(state.deadline,null);
+   const next=createMole(rows,{setup:state.setup,pace:'calm'});
+   assert.deepEqual(next.setup,{duration,limited});assert.equal(next.pace,'calm');
+   assert.ok(startMole(next,rows,next.setup.duration,0,random,next.setup.limited));
+   assert.equal(next.deadline,duration===null?null:45000);
+   assert.equal(next.lives,limited?3:null);
+ }
+});
+
+test('ilk ve yeniden dolan dalga aralıklı, delikler ayrı',()=>{
+ assert.equal(MOLE_HOLES,10);
+ const state=make(),starts=new Map();let greatest=0;
+ for(let t=0;t<15000;t+=10){
+   stepMole(state,rows,t,random);
+   greatest=Math.max(greatest,state.round.active.size);
+   for(const target of state.round.active.values())starts.set(target.text+':'+target.from,target.from);
+   if(starts.size>=6)break;
+ }
+ const ts=[...starts.values()],cadence=Math.round(molePaces.normal.decoy*(.43+.4*.19));
+ assert.equal(ts.length,6);
+ assert.ok(greatest>=2&&greatest<=3);
+ for(const index of [0,4])assert.ok(ts[index+1]-ts[index]>=cadence&&ts[index+1]-ts[index]<cadence+10);
+ assert.equal(state.phase,'play');
+});
+
+test('doğru vuruş komşuyu söndürmez ve ikinci kez puan vermez',()=>{
+ const state=make(),time=fillWave(state);
+ const active=[...state.round.active.values()];
+ const target=active.find(m=>m.correct);
+ assert.ok(target);
+ assert.equal(strikePool(state,target,time+15),true);
+ assert.equal(state.score,1);
+ assert.equal(strikePool(state,target,time+16),null);
+ assert.equal(state.round.active.size,active.length-1);
+});
+
+test('yanlış vuruş 5,5 saniye, komşu geri gelir ve sayaç akmaya devam eder',()=>{
+ const state=make(),time=findWrongWindow(state);
+ const entries=[...state.round.active.values()],wrong=entries.find(m=>!m.correct),other=entries.find(m=>m!==wrong);
+ assert.ok(wrong&&other);
+ state.score=7;
+ assert.equal(strikePool(state,wrong,time+16),false);
+ assert.equal(state.score,7);assert.equal(state.deadline,45000);assert.equal(state.lives,null);
+ assert.equal(state.round.active.size,0);assert.equal(state.round.penaltyHole,wrong.hole);
+ assert.equal(state.round.queue[0].text,other.text);
+ const end=time+16+MOLE_WRONG_WAIT;
+ stepMole(state,rows,end-1,random);assert.equal(state.round.active.size,0);
+ stepMole(state,rows,end,random);assert.equal(state.round.active.size,1);
+ assert.equal(state.round.penaltyHole,null);
+});
+
+test('45 saniyelik tur havuz bitince değil, süre dolunca biter',()=>{
+ const state=make();
+ for(let t=100;t<45000;t+=90)stepMole(state,rows,t,random);
+ stepMole(state,rows,44999,random);assert.equal(state.phase,'play');
+ stepMole(state,rows,45000,random);assert.equal(state.phase,'time');
+ const noClock=make(null);
+ for(let t=0;t<=45000&&noClock.phase==='play';t+=120)stepMole(noClock,rows,t,random);
+ assert.equal(noClock.phase,'done');
+});
+
+test('duraklatma hem hedef hem sayaç zamanını korur',()=>{
+ const state=make(); const target=[...state.round.active.values()][0], original=target.until;
+ assert.ok(pauseMole(state,150));
+ assert.equal(strikePool(state,target,160),null);
+ assert.ok(resumeMole(state,1150));
+ assert.equal(state.deadline,46000);assert.equal(target.until,original+1000);
+});
+
+test('3 canda yanlış vuruş gecikme yerine can götürür',()=>{
+ const state=make(45,true),time=findWrongWindow(state),wrong=[...state.round.active.values()].find(t=>!t.correct);
+ assert.ok(wrong);const before=state.lives;
+ assert.equal(strikePool(state,wrong,time+11),false);
+ assert.equal(state.lives,before-1);assert.equal(state.round.penaltyUntil,0);
+});
+
+test('tahta yalnızca küçük ve dikey ekranda bekler; telefon görünümü beklemez',()=>{
+ assert.equal(initialMoleView(390),'phone');assert.equal(initialMoleView(1280),'board');
+ assert.ok(needsLandscape('board',390,780));
+ for(const [view,w,h] of [['phone',390,780],['board',780,390],['board',1280,900]])
+   assert.ok(!needsLandscape(view,w,h));
+});
+
+test('yatay kilit desteklenmezse oturum başlatma engeli hâlâ çalışır',async()=>{
+ const session={},doc={fullscreenElement:null,async exitFullscreen(){this.fullscreenElement=null;}};
+ let locked=null;
+ const root={async requestFullscreen(){doc.fullscreenElement=this;}};
+ const orientation={async lock(value){locked=value;},unlock(){locked=null;}};
+ await enterMoleLandscape(session,root,()=>true,doc,orientation);
+ assert.equal(locked,'landscape');assert.equal(session.ownsFullscreen,true);
+ leaveMoleFullscreen(session,root,doc,orientation);assert.equal(locked,null);assert.equal(doc.fullscreenElement,null);
+ await enterMoleLandscape(session,{async requestFullscreen(){throw new Error('unsupported');}},()=>true,doc,orientation);
+ assert.ok(!session.fullscreenRequest);
+ assert.ok(needsLandscape('board',390,780));
+});

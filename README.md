@@ -35,3 +35,7 @@ Normal ve süresiz turda yanlış köstebeğe vurunca saha çekilir ve yeni çı
 Yılbaşı sahnesinde kar tünelinin ön kenarı karakterin önüne gelir; doğru vuruşun puanı ve kar pufu hedefte çıkar. Yanlış vuruş beklemesi hedefin yanında görünür. Telefon ekranında oyun açıkken sayfa başlığı gizlenir, geri dönme ve tur kontrolleri kalır.
 
 Köstebek Vurmaca’nın üstündeki **Telefon / Akıllı tahta** seçimi sadece görünümü değiştirir. Akıllı tahta küçük ekranda yatay oynanır; tarayıcı tam ekrana ve yön kilidine izin vermezse bir yönlendirme gösterilir. Telefonu yana çevirince bekleyen Başla/Devam et isteği çalışır. Tur sırasında dikey konuma dönülürse puan ve kalan süre korunarak tur duraklar.
+
+Ay Üssü sahnesinde delikler kaya krateri, cevap levhaları uzay göstergesi olarak çizildi. Vuruş ay tozu ve bulunduğu delikte puanla, yanlış vuruş da kraterin yanında geri sayımla gösterilir. Kış Şenliği kendi kar ve ahşap görsellerini korur.
+
+Köstebek’in süre, can, dalga, yanlış vuruş ve yatay görünüm kontrolleri: `node --test tests/mole.test.mjs`.
