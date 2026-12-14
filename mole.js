@@ -1,7 +1,7 @@
 import {visualMoleAnswer,visualMoleName} from './mole-visuals.js?v=fen1';
 import {shuffle,themes} from './model.js?v=sahne1';
 import {buildMolePool,startPool,stepPool,strikePool,resumePool,MOLE_HOLES,MOLE_WRONG_WAIT,loseLives,poolReview,noteMoleStreak} from './mole-round.js?v=seri1';
-import {createMoleAudio} from './mole-audio.js?v=ses-ac';
+import {createMoleAudio} from './mole-audio.js?v=pop1';
 
 const audio=createMoleAudio();
 
@@ -56,7 +56,7 @@ function metric(el,label,value){
 export function createMole(rows=[],previous){
  const setup={duration:previous?.setup?.duration===null?null:45,limited:previous?.setup?.limited===true};
  const pace=Object.hasOwn(molePaces,previous?.pace)?previous.pace:'normal';
- return {setup,pool:buildMolePool(rows),round:null,missed:0,lives:null,duration:null,meter:null,penaltyClock:null,index:0,score:0,streak:0,wrong:0,phase:'ready',pace,pausedAt:null,deadline:null,nextAt:0,queue:[],current:null,hole:-1,feedback:'',timer:null,clock:null,impact:null,intro:null,introTimer:null,introClock:null};
+ return {setup,pool:buildMolePool(rows),round:null,missed:0,lives:null,duration:null,meter:null,penaltyClock:null,index:0,score:0,streak:0,wrong:0,phase:'ready',pace,pausedAt:null,deadline:null,nextAt:0,queue:[],current:null,hole:-1,feedback:'',timer:null,clock:null,impact:null,intro:null,introTimer:null,introClock:null,seenMoles:new WeakSet()};
 }
 export function stopMole(state){
  if(state?.timer!=null){clearInterval(state.timer);state.timer=null}
@@ -411,11 +411,17 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
      const age=Math.max(0,Date.now()-hit.at);
      impact.style.setProperty('--hit-age',age+'ms');
      impact.dataset.hit=hit.correct?'good':'bad';if(hit.penalty)impact.dataset.penalty='true';impact.setAttribute('aria-hidden','true');
-     impact.append(portrait(el,hit.correct?'bonk':'startled',g.theme),answerLabel(el,hit.text),el('span',hit.correct?'+'+(hit.points??1):'×','mole-hit-badge'));
+     impact.append(portrait(el,hit.correct?'bonk':'startled',g.theme),answerLabel(el,hit.text));
+     const verdict=el('span',undefined,'mole-hit-verdict');
+     verdict.dataset.hit=hit.correct?'good':'bad';
+     verdict.setAttribute('aria-hidden','true');
+     verdict.style.setProperty('--hit-age',age+'ms');
+     verdict.append(el('b',hit.correct?'✓':'×'));
+     if(hit.correct)verdict.append(el('span','+'+(hit.points??1)));
      if(scenery){
        if(hit.correct)impact.append(el('span',undefined,g.theme==='winter'?'mole-snow-puff':'mole-lunar-dust'));
      }
-     hole.append(impact);
+     hole.append(impact,verdict);
      if(hit.correct){
        const fx=el('span',undefined,'mole-hit-fx');
        const hammer=el('i',undefined,'mole-hammer');
@@ -451,9 +457,14 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
      const until=st.round?expected.until:st.nextAt;
      const duration=st.round?expected.until-expected.from:stay(st);
      const remaining=Math.max(0,until-Date.now());
+     const age=Math.max(0,duration-remaining);
+     if(!st.seenMoles.has(expected)){
+       st.seenMoles.add(expected);
+       if(age<180&&!doc.hidden)audio.emerge();
+     }
      riser.style.setProperty('--mole-rise-time',pace.rise+'ms');
      riser.style.setProperty('--mole-duck-time',pace.duck+'ms');
-     riser.style.setProperty('--mole-visible-age',Math.max(0,duration-remaining)+'ms');
+     riser.style.setProperty('--mole-visible-age',age+'ms');
      riser.style.setProperty('--mole-visible-left',remaining+'ms');
      riser.append(portrait(el,'normal',g.theme),answerLabel(el,expected.text));b.append(riser);
      b.addEventListener('pointerdown',e=>{

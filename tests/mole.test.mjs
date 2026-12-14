@@ -356,3 +356,19 @@ test('askıya alınmış ses, başlat düğmesinde açılır ve efekt ancak aç�
  assert.equal(sounds,3);
  sound.toggle();assert.equal(sound.unlock(),false);assert.equal(sound.play('good'),false);
 });
+
+test('çıkış sesleri kısa aralıkta üst üste binmez ve sessiz ayarı korunur',async()=>{
+ const {createMoleAudio,moleCue}=await import('../mole-audio.js');
+ let time=0;const pitches=[];
+ class Audio {
+  state='running';destination={};currentTime=1;
+  createGain(){return {connect(){},gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}}};}
+  createOscillator(){return {connect(){},start(){},stop(){},frequency:{setValueAtTime(v){pitches.push(v)},exponentialRampToValueAtTime(){}}};}
+ }
+ const audio=createMoleAudio({Audio,now:()=>time,storage:{getItem:()=>null,setItem(){}}});
+ assert.ok(audio.emerge());time=100;assert.equal(audio.emerge(),false);
+ time=260;assert.ok(audio.emerge());time=530;assert.ok(audio.emerge());
+ assert.deepEqual([pitches[0],pitches[2],pitches[4]],[330,390,320]);
+ assert.ok([1,2,3].every(i=>moleCue('rise'+i).tones.every(t=>t[3]+t[4]<.15)));
+ audio.toggle();time=900;assert.equal(audio.emerge(),false);
+});

@@ -810,3 +810,21 @@ body[data-playing=mole]:has(.mole-stage[data-phase=intro]) header{display:none}
  .mole-intro-number{font-size:clamp(2.25rem,14vh,4.5rem)}
  .mole-practice-button .mole-mascot,.mole-intro-hit{width:clamp(3rem,17vh,5.3rem)}
 }
+
+/* A shape and a number, not just color. Kept inside the struck hole. */
+.mole-hit-verdict{
+ position:absolute;z-index:7;left:50%;bottom:52%;pointer-events:none;
+ display:inline-flex;justify-content:center;align-items:center;gap:.16em;
+ min-width:1.48em;min-height:1.48em;padding:0 .21em;
+ background:#123b2c;color:#dcffe7;border:2px solid #a3f0be;border-radius:.65em;
+ font-size:clamp(1.22rem,3.1vw,2.5rem);line-height:1;box-shadow:0 .12em .27em #1319327d;
+ animation:mole-verdict .42s ease-out both;animation-delay:calc(-1 * var(--hit-age,0ms));
+}
+.mole-hit-verdict[data-hit=bad]{background:#702a3e;color:#fff1ed;border-color:#ffc2bd}
+.mole-hit-verdict span{font-size:.54em;font-weight:900}
+@keyframes mole-verdict{
+ 0%{opacity:.6;transform:translate(-50%,.18em) scale(.82)}
+ 20%,68%{opacity:1;transform:translate(-50%,0) scale(1)}
+ 100%{opacity:0;transform:translate(-50%,-.25em) scale(.94)}
+}
+@media(prefers-reduced-motion:reduce){.mole-hit-verdict{animation:none;transform:translateX(-50%)}}

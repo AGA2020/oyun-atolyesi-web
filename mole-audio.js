@@ -2,6 +2,10 @@ const pref='oyun-atolyesi-mole-muted';
 const outputLevel=.88;
 export const cues={
  start:[['sine',390,580,0,.095,.13]],
+ // Three little upward chirps. Variation does not depend on the answer.
+ rise1:[['triangle',330,575,0,.065,.14],['sine',690,520,.041,.068,.045]],
+ rise2:[['triangle',390,640,0,.07,.13],['sine',740,620,.038,.071,.045]],
+ rise3:[['triangle',320,520,0,.072,.14],['sine',590,730,.034,.06,.045]],
  good:[['triangle',510,365,0,.08,.22],['sine',660,660,.045,.11,.13],['sine',880,880,.12,.13,.12]],
  bad:[['triangle',280,125,0,.17,.18],['sine',145,106,.035,.14,.09]],
  done:[['sine',523,523,0,.13,.12],['sine',659,659,.095,.14,.12],['sine',784,784,.19,.20,.14]],
@@ -23,8 +27,8 @@ export function moleCue(id,world){
  if(!Object.hasOwn(cues,id))return null;
  return (Object.hasOwn(impactPalettes,world)?impactPalettes[world][id]:null)??{tones:cues[id]};
 }
-export function createMoleAudio({Audio=globalThis.AudioContext??globalThis.webkitAudioContext,storage={getItem:k=>globalThis.localStorage?.getItem(k),setItem:(k,v)=>globalThis.localStorage?.setItem(k,v)}}={}){
- let context, bus, grit, muted=false, sequence=0;
+export function createMoleAudio({now=()=>globalThis.performance.now(),Audio=globalThis.AudioContext??globalThis.webkitAudioContext,storage={getItem:k=>globalThis.localStorage?.getItem(k),setItem:(k,v)=>globalThis.localStorage?.setItem(k,v)}}={}){
+ let context, bus, grit, muted=false, sequence=0, lastRise=-Infinity, riseVariant=0;
  try{muted=storage.getItem(pref)==='1'}catch{}
  function unlock(){
    if(muted||!Audio)return false;
@@ -80,6 +84,15 @@ export function createMoleAudio({Audio=globalThis.AudioContext??globalThis.webki
      return true;
    }catch{return false}
  }
+ function emerge(){
+   if(muted||!Audio)return false;
+   const at=now();
+   if(at-lastRise<260)return false;
+   lastRise=at;
+   const cue='rise'+(1+riseVariant);
+   riseVariant=(riseVariant+1)%3;
+   return play(cue);
+ }
  function toggle(){
    muted=!muted;++sequence;
    if(bus)bus.gain.value=muted?0:outputLevel;
@@ -87,5 +100,5 @@ export function createMoleAudio({Audio=globalThis.AudioContext??globalThis.webki
    if(!muted)play('start');
    return !muted;
  }
- return {play,unlock,toggle,enabled:()=>!muted,available:!!Audio};
+ return {play,unlock,emerge,toggle,enabled:()=>!muted,available:!!Audio};
 }
