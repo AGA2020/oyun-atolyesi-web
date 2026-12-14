@@ -152,3 +152,13 @@ test('tur dökümü yanlış, gerçekten kaçan ve doğru vuruşu ayrı sayar',(
  assert.equal(report.missed.reduce((sum,[,n])=>sum+n,0),state.missed);
  assert.equal(poolReview(createMole([['A','Elma','Turp'],['B','Armut','Soğan']])),null);
 });
+
+test('liste editörü dengesiz grupları aynı havuza eksiksiz geri okur',async()=>{
+ const {moleRowsFromLists,readMoleLists}=await import('../mole-editor.js');
+ for(const data of [{goal:'Meyveleri vur!',correct:'Elma\nArmut\nKiraz',incorrect:'Havuç'},
+   {goal:'Meyveleri vur!',correct:'Elma',incorrect:'Havuç\nPatates\nSoğan\nMarul\nBiber\nTurp'}]){
+   assert.deepEqual(readMoleLists(moleRowsFromLists(data)),data);
+ }
+ assert.throws(()=>moleRowsFromLists({goal:'Meyve',correct:'Elma',incorrect:'elma'}),/hem doğru hem yanlış/);
+ assert.equal(readMoleLists([['Eski 1','Elma','Turp'],['Eski 2','Armut','Soğan']]),null);
+});

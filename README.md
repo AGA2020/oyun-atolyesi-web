@@ -41,3 +41,5 @@ Ay Üssü sahnesinde delikler kaya krateri, cevap levhaları uzay göstergesi ol
 Köstebek’in süre, can, dalga, yanlış vuruş ve yatay görünüm kontrolleri: `node --test tests/mole.test.mjs`.
 
 Köstebek’in tek hedefli turlarında sonuç ekranı puanı, doğru vuruşu, yanlış vuruşu ve kaçan doğru hedefleri ayrı gösterir. Yanlış vurulan veya kaçan öğeler tur sonunda incelenebilir; bu döküm tarayıcıda turla birlikte tutulur, kaydedilmez veya gönderilmez.
+
+Yeni tek hedefli Köstebek oyununda düzenleyici **Hedef**, **Doğru köstebekler** ve **Yanlış köstebekler** alanlarını ayrı açar. Her köstebek bir satırdır; liste boyları farklı olabilir. Saklama ve paylaşım biçimi aynı kalır. Eski çok sorulu içerik satır düzeninde açılır; kendiliğinden dönüştürülmez.

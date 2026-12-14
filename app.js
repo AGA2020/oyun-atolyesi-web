@@ -5,6 +5,7 @@ import {examples,modeHelp} from './extra-games.js?v=havuz1';
 import {createMole,renderMole,stopMole,pauseMole} from './mole.js?v=akis1';
 import {compactBoard,initialMoleView,needsLandscape,enterMoleLandscape,leaveMoleFullscreen} from './mole-display.js?v=tahta1';
 import {buildMolePool} from './mole-round.js?v=rapor1';
+import {blankMoleLists,readMoleLists,moleRowsFromLists} from './mole-editor.js?v=liste1';
 import {createMatch,renderMatch} from './match.js?v=match1';
 import {createQuiz,createTruth,retryMissed,renderQuiz} from './quiz.js?v=retry1';
 import {createDeck,renderDeck} from './deck.js?v=cards1';
@@ -36,7 +37,37 @@ window.addEventListener('storage',e=>{
 });
 window.addEventListener('pageshow',e=>{if(e.persisted)refreshLibrary()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run?.mole&&pauseMole(run.mole))render()});
-function fingerprint(){return JSON.stringify([$('title').value,$('rows').value,type,theme])}
+let moleListsActive=false;
+const getMoleLists=()=>({goal:$('moleGoal').value,correct:$('moleCorrect').value,incorrect:$('moleIncorrect').value});
+const hasMoleContent=()=>Object.values(getMoleLists()).some(value=>value.trim());
+const editingMoleLists=()=>type==='mole'&&moleListsActive;
+function fingerprint(){return JSON.stringify([$('title').value,editingMoleLists()?getMoleLists():$('rows').value,type,theme])}
+function setMoleLists(value){
+ moleListsActive=!!value;
+ if(value){
+   $('moleGoal').value=value.goal;$('moleCorrect').value=value.correct;$('moleIncorrect').value=value.incorrect;
+ }
+}
+function restoreMoleLists(){
+ if(type!=='mole'){setMoleLists(null);return;}
+ const raw=$('rows').value;
+ if(!raw.trim()){setMoleLists(blankMoleLists());return;}
+ try{setMoleLists(readMoleLists(parseRows(raw,'mole')));}catch{setMoleLists(null);}
+}
+function syncMoleEditor(){
+ const use=editingMoleLists();
+ $('moleLists').hidden=!use;$('moleLegacy').hidden=type!=='mole'||use;
+ for(const id of ['moleGoal','moleCorrect','moleIncorrect']){
+   $(id).disabled=!use;$(id).required=use;
+ }
+ $('rows').hidden=use;$('rows').required=!use;
+ const label=$('rowsLabel');label.textContent=use?'Köstebek listeleri':'İçerik';
+ if(use)label.removeAttribute('for');else label.htmlFor='rows';
+}
+$('moleUseLists').onclick=()=>{
+ if($('rows').value.trim()&&!window.confirm('Yeni liste açılırsa düzenleyicideki satırlar temizlenecek. Kayıtlı oyun, Kaydet’e basana kadar değişmez. Devam edilsin mi?'))return;
+ $('rows').value='';setMoleLists(blankMoleLists());syncMoleEditor();$('editError').textContent='';$('moleGoal').focus();
+};
 function canMove(){return fingerprint()===initial||window.confirm('Kaydedilmemiş düzenlemeler var. Devam edilsin mi?')}
 const filter={query:'',type:''};
 const filterViews=['menu','editor'].map(prefix=>({
@@ -65,16 +96,27 @@ function list(){
 }
 function chips(){
  for(const [target,options,chosen,set] of [['types',types,type,t=>{
-   const previous=$('rows').value,old=type;type=t;
+   if(t===type)return;
+   const old=type;
+   if(editingMoleLists()){
+     try{$('rows').value=hasMoleContent()?printRows(moleRowsFromLists(getMoleLists()),'mole'):'';}
+     catch{
+       if(!window.confirm('Eksik köstebek listesi diğer oyun türüne taşınamaz. Yine de türü değiştirilsin mi?'))return;
+       $('rows').value='';
+     }
+   }
+   const previous=$('rows').value;type=t;
    if(t!=='mole'&&moleOnlyTheme(theme))theme='forest';
    if(t==='wheel'&&old!=='wheel'&&previous.trim()){try{$('rows').value=parseRows(previous,old).map(r=>r[0]).join('\n')}catch{}}
    if((t==='flash'||t==='match')&&old==='quiz'&&previous.trim()){try{$('rows').value=printRows(parseRows(previous,old).map(r=>r.slice(0,2)),t)}catch{}}
    if((t==='flash'||t==='match')&&old==='wheel'&&previous.trim()){$('rows').value=printRows(previous.split(/\r?\n/).filter(Boolean).map(x=>[x,x]),t)}
+   restoreMoleLists();
    if(t==='quiz'&&old!=='quiz')status('Çoktan seçmeli oyun için her soruya bir yanlış seçenek ekle.');
  }],['themes',Object.fromEntries(Object.entries(themes).filter(([k])=>type==='mole'||!moleOnlyTheme(k)).map(([k,v])=>[k,v[0]])),theme,t=>theme=t]]){
    $(target).replaceChildren(...Object.entries(options).map(([k,label])=>{const b=button(label,()=>{set(k);chips();$(target).querySelector('[aria-pressed="true"]')?.focus()});b.setAttribute('aria-pressed',String(k===chosen));return b}));
  }
- $('hint').textContent=modeHelp(type);
+ syncMoleEditor();
+ $('hint').textContent=editingMoleLists()?'Tek hedef yaz; doğru ve yanlış köstebekleri ayrı listelerde tanımla.':modeHelp(type);
  $('rows').placeholder=printRows(examples[type].slice(0,2),type);
 }
 function setView(view){
@@ -101,17 +143,17 @@ document.querySelector('.brand').addEventListener('click',e=>{if(e.button||e.ctr
 function edit(){leaveMoleFullscreen(run,$('game'));delete $('game').dataset.moleView;stopMole(run?.mole);stopWheel(run?.wheel);run=null;delete document.body.dataset.playing;setView('editor');$('game').hidden=true;$('editor').hidden=false;$('play').hidden=false}
 function load(g){
  edit();original=g??null;active=g?.id??null;type=g?.type??'quiz';theme=g?.theme??'forest';
- $('title').value=g?.title??'';$('rows').value=g?printRows(g.rows,type):'';
+ $('title').value=g?.title??'';$('rows').value=g?printRows(g.rows,type):'';restoreMoleLists();
  $('editError').textContent='';$('remove').hidden=!active;chips();list();initial=fingerprint();
 }
 $('sample').onclick=()=>{
- if($('rows').value.trim()&&!window.confirm('Düzenleyicideki metin örnekle değişsin mi?'))return;
- $('rows').value=printRows(examples[type],type);
+ if((editingMoleLists()?hasMoleContent():$('rows').value.trim())&&!window.confirm('Düzenleyicideki metin örnekle değişsin mi?'))return;
+ $('rows').value=printRows(examples[type],type);restoreMoleLists();syncMoleEditor();
  if(!$('title').value.trim())$('title').value=types[type]+' örneği';
  status('Örnek hazır.');
 };
 function draft(){
- const g=checkedGame({title:$('title').value,type,theme,rows:parseRows($('rows').value,type)});
+ const g=checkedGame({title:$('title').value,type,theme,rows:editingMoleLists()?moleRowsFromLists(getMoleLists()):parseRows($('rows').value,type)});
  const legacy=original?.type==='mole'&&!buildMolePool(original.rows);
  if(g.type==='mole'&&!legacy&&!buildMolePool(g.rows))
    throw Error('Her satırda aynı hedefi yaz. Bir köstebek hem doğru hem yanlış olamaz.');
