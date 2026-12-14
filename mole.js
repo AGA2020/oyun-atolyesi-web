@@ -1,6 +1,6 @@
 import {shuffle,themes} from './model.js?v=sahne1';
 import {buildMolePool,startPool,stepPool,strikePool,resumePool,MOLE_HOLES,MOLE_WRONG_WAIT,loseLives,poolReview} from './mole-round.js?v=rapor1';
-import {createMoleAudio} from './mole-audio.js?v=ses1';
+import {createMoleAudio} from './mole-audio.js?v=ses2';
 
 const audio=createMoleAudio();
 
@@ -332,11 +332,11 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
        if(st.round){
          const correct=strikePool(st,expected,Date.now());
          if(correct===null)return;
-         audio.play(correct?'good':'bad');
+         audio.play(correct?'good':'bad',g.theme);
          beforeRedraw();refresh('mole-target-'+i);return;
        }
        if(!strikeMole(st,g.rows,expected))return;
-       if(st.impact)audio.play(st.impact.correct?'good':'bad');
+       if(st.impact)audio.play(st.impact.correct?'good':'bad',g.theme);
        else beforeRedraw();
        refresh('mole-target');
      };

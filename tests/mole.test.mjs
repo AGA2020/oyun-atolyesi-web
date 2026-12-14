@@ -162,3 +162,25 @@ test('liste editörü dengesiz grupları aynı havuza eksiksiz geri okur',async(
  assert.throws(()=>moleRowsFromLists({goal:'Meyve',correct:'Elma',incorrect:'elma'}),/hem doğru hem yanlış/);
  assert.equal(readMoleLists([['Eski 1','Elma','Turp'],['Eski 2','Armut','Soğan']]),null);
 });
+
+test('Yılbaşı ve Uzay vuruş sinyalleri farklı, ses kapalıyken çalışmaz',async()=>{
+ const {createMoleAudio,moleCue}=await import('../mole-audio.js');
+ assert.notDeepEqual(moleCue('good','winter'),moleCue('good','space'));
+ assert.notDeepEqual(moleCue('good','winter'),moleCue('bad','winter'));
+ assert.deepEqual(moleCue('start','winter'),moleCue('start','space'));
+ const commands=[];const param=()=>({value:0,setValueAtTime(){},exponentialRampToValueAtTime(){}});
+ const node=()=>({connect(){},start(){commands.push('start');},stop(){},frequency:param(),gain:param(),Q:param()});
+ class Audio {
+   currentTime=1; sampleRate=22050; destination={}; state='running';
+   createGain(){return node();} createOscillator(){return node();}
+   createBiquadFilter(){return node();} createBufferSource(){commands.push('dust');return node();}
+   createBuffer(n,frames){const pcm=new Float32Array(frames);return {getChannelData:()=>pcm};}
+ }
+ const storage={value:'1',getItem(){return this.value;},setItem(k,value){this.value=value;}};
+ const audio=createMoleAudio({Audio,storage});
+ assert.equal(audio.play('good','winter'),false);assert.deepEqual(commands,[]);
+ assert.equal(audio.toggle(),true);assert.equal(storage.value,'0');
+ assert.equal(audio.play('good','space'),true);assert.ok(commands.includes('dust'));
+ audio.toggle();const n=commands.length;
+ assert.equal(audio.play('bad','space'),false);assert.equal(commands.length,n);assert.equal(storage.value,'1');
+});
