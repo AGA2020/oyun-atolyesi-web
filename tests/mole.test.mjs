@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {createMole,molePaces,pauseMole,resumeMole,setMoleSetup,startMole,stepMole,warmMoleScene} from '../mole.js';
+import {createMole,molePaces,pauseMole,resumeMole,setMoleSetup,startMole,stepMole,strikeMole,warmMoleScene} from '../mole.js';
 import {buildMolePool,MOLE_HOLES,MOLE_WRONG_WAIT,strikePool,poolReview} from '../mole-round.js';
 import {initialMoleView,needsLandscape,enterMoleLandscape,leaveMoleFullscreen,runPendingMolePlay} from '../mole-display.js';
 
@@ -216,4 +216,43 @@ test('yalnız seçilen sahnenin oyun görselleri önden alınır ve paylaşılı
  assert.equal(requests.filter(({src})=>src==='mole-snow-puff.svg').length,1);
  warmMoleScene(doc,'forest');warmMoleScene(doc,'night');
  assert.equal(requests.length,15);
+});
+
+test('yapay turlarda farklı tempo ve can ayarları sayaç ve puan kurallarını korur',()=>{
+ const formats=[rows,[['4 × 2','8','9'],['Başkent','Ankara','İstanbul']]];
+ for(const format of formats)for(const pace of Object.keys(molePaces))
+ for(const limited of [false,true])for(let seed=1;seed<=16;seed++){
+   let x=seed;
+   const rng=()=>((x=(Math.imul(1664525,x)+1013904223)>>>0)/2**32);
+   const state=createMole(format,{pace});
+   assert.equal(startMole(state,format,45,0,rng,limited),true);
+   for(let now=37;now<=45036&&state.phase==='play';now+=37){
+     stepMole(state,format,now,rng);
+     const round=state.round;
+     if(round){
+       assert.ok(round.active.size<=3);
+       if(round.penaltyUntil>now)assert.equal(round.active.size,0);
+       for(const [hole,target] of round.active){
+         assert.equal(target.hole,hole);assert.ok(!round.reactions.has(hole));
+       }
+     }
+     if(state.phase==='play'&&rng()<.035){
+       if(round){
+         const targets=[...round.active.values()],target=targets[Math.floor(rng()*targets.length)];
+         if(target)strikePool(state,target,now);
+       }else if(state.current)strikeMole(state,format,state.current,now,rng);
+     }
+     assert.ok(state.score>=0&&state.missed>=0&&state.wrong>=0);
+     if(state.phase==='time')assert.ok(now>=45000);
+   }
+   if(!limited)assert.equal(state.phase,'time');
+   else if(state.phase==='lost')assert.equal(state.lives,0);
+   else assert.equal(state.phase,'time');
+   const review=poolReview(state);
+   if(review){
+     assert.ok(state.score>=review.right);
+     assert.equal(review.wrong.reduce((sum,[,n])=>sum+n,0),state.wrong);
+     assert.equal(review.missed.reduce((sum,[,n])=>sum+n,0),state.missed);
+   }
+ }
 });

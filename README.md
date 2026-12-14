@@ -24,9 +24,9 @@ Kayıtlı oyunlarda **Paylaş**, düzenleyicide **Diğer → Bağlantıyla payla
 
 ## Tek hedefli Köstebek turu
 
-Bir turda tek yönerge gösterilir; doğru ve yanlış köstebekler ortak havuzdan seçilir. Aynı anda en fazla üç köstebek çıkabilir. Doğru hedef bir puan, yanlış hedef sıfır puandır. Süresiz tur havuz bitince sona erer. 45 saniyelik turda havuz yeniden karılır ve tur yalnızca sayaç sona erince biter.
+Bir turda tek yönerge gösterilir; doğru ve yanlış köstebekler ortak havuzdan seçilir. Aynı anda en fazla üç köstebek çıkabilir. Doğru hedef normalde bir puan, yanlış hedef sıfır puandır. Süresiz tur havuz bitince sona erer. 45 saniyelik turda havuz yeniden karılır. Sınırsız can seçiliyse tur sayaç dolana kadar sürer; 3 can seçiliyse canlar önce biterse tur erken sona erer.
 
-Düzenleyicide her satıra aynı hedefi yaz: örneğin `Meyveleri vur! | Elma | Havuç` ve `Meyveleri vur! | Armut | Soğan`. Farklı sorularla yazılmış eski oyunlar kayıt değiştirilmeden eski düzeninde çalışır.
+Düzenleyicide **Hedef** alanına örneğin “Meyveleri vur!” yaz. **Doğru köstebekler** alanında Elma ve Armut, **Yanlış köstebekler** alanında Havuç ve Soğan ayrı satırlarda olabilir. Liste boyları farklı olabilir. Eski çok sorulu oyunlar kayıt değiştirilmeden eski düzeninde açılır.
 
 Köstebekler 3–4–3 yerleşimde kısa dalgalarla çıkar. Çıkışlar örtüşebilir; dalgaların arasında kısa bir boşluk vardır. **Can** (Sınırsız / 3 can) ve **Süre** (45 sn / Süresiz) ayrı ayarlardır; oyunu yalnızca **Başla** açar. 3 can seçildiğinde yanlış vuruş veya kaçan doğru bir can götürür; hızlı doğru vuruş iki puan kazandırır. Normal 45 saniyelik turda can sınırı yoktur.
 
@@ -34,12 +34,10 @@ Normal ve süresiz turda yanlış köstebeğe vurunca saha çekilir ve yeni çı
 
 Yılbaşı sahnesinde kar tünelinin ön kenarı karakterin önüne gelir; doğru vuruşun puanı ve kar pufu hedefte çıkar. Yanlış vuruş beklemesi hedefin yanında görünür. Telefon ekranında oyun açıkken sayfa başlığı gizlenir, geri dönme ve tur kontrolleri kalır.
 
-Köstebek Vurmaca’nın üstündeki **Telefon / Akıllı tahta** seçimi sadece görünümü değiştirir. Akıllı tahta küçük ekranda yatay oynanır; tarayıcı tam ekrana ve yön kilidine izin vermezse bir yönlendirme gösterilir. Telefonu yana çevirince bekleyen Başla/Devam et isteği çalışır. Tur sırasında dikey konuma dönülürse puan ve kalan süre korunarak tur duraklar.
+Köstebek Vurmaca’nın üstündeki **Telefon / Akıllı tahta** seçimi sadece görünümü değiştirir. Akıllı tahta küçük ekranda yatay oynanır; tarayıcı tam ekrana ve yön kilidine izin vermezse bir yönlendirme gösterilir. Telefonu yana çevirince veya **Telefon** görünümüne geçince bekleyen **Başla** ya da **Devam et** isteği çalışır. Geniş sınıf ekranlarında tahta görünümü daha büyük hedefler ve yazılar gösterir. Tur sırasında dikey konuma dönülürse puan ve kalan süre korunarak tur duraklar.
 
-Ay Üssü sahnesinde delikler kaya krateri, cevap levhaları uzay göstergesi olarak çizildi. Vuruş ay tozu ve bulunduğu delikte puanla, yanlış vuruş da kraterin yanında geri sayımla gösterilir. Kış Şenliği kendi kar ve ahşap görsellerini korur.
+Ay Üssü sahnesinde delikler kaya krateri, cevap levhaları uzay göstergesi olarak çizildi. Vuruş ay tozu ve bulunduğu delikte puanla, yanlış vuruş da kraterin yanında geri sayımla gösterilir. Kış Şenliği kendi kar ve ahşap görsellerini korur. İki sahnenin doğru ve yanlış vuruş sesleri farklıdır; istenirse **Ses** düğmesinden kapatılabilir.
 
 Köstebek’in süre, can, dalga, yanlış vuruş ve yatay görünüm kontrolleri: `node --test tests/mole.test.mjs`.
 
 Köstebek’in tek hedefli turlarında sonuç ekranı puanı, doğru vuruşu, yanlış vuruşu ve kaçan doğru hedefleri ayrı gösterir. Yanlış vurulan veya kaçan öğeler tur sonunda incelenebilir; bu döküm tarayıcıda turla birlikte tutulur, kaydedilmez veya gönderilmez.
-
-Yeni tek hedefli Köstebek oyununda düzenleyici **Hedef**, **Doğru köstebekler** ve **Yanlış köstebekler** alanlarını ayrı açar. Her köstebek bir satırdır; liste boyları farklı olabilir. Saklama ve paylaşım biçimi aynı kalır. Eski çok sorulu içerik satır düzeninde açılır; kendiliğinden dönüştürülmez.
