@@ -33,3 +33,5 @@ Köstebekler 3–4–3 yerleşimde kısa dalgalarla çıkar. Çıkışlar örtü
 Normal ve süresiz turda yanlış köstebeğe vurunca saha çekilir ve yeni çıkışlar 5,5 saniye bekler. 45 saniye sayacı bu sırada durmaz. 3 can seçildiğinde bekleme yerine bir can gider.
 
 Yılbaşı sahnesinde kar tünelinin ön kenarı karakterin önüne gelir; doğru vuruşun puanı ve kar pufu hedefte çıkar. Yanlış vuruş beklemesi hedefin yanında görünür. Telefon ekranında oyun açıkken sayfa başlığı gizlenir, geri dönme ve tur kontrolleri kalır.
+
+Köstebek Vurmaca’nın üstündeki **Telefon / Akıllı tahta** seçimi sadece görünümü değiştirir. Akıllı tahta küçük ekranda yatay oynanır; tarayıcı tam ekrana ve yön kilidine izin vermezse bir yönlendirme gösterilir. Telefonu yana çevirince bekleyen Başla/Devam et isteği çalışır. Tur sırasında dikey konuma dönülürse puan ve kalan süre korunarak tur duraklar.

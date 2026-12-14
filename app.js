@@ -2,7 +2,8 @@ import {libraryKey,openLibrary} from './library.js?v=sahne1';
 import {findGames} from './game-search.js?v=1';
 import {types,themes,checkedGame,parseRows,printRows,parseImport,choiceTypes,moleOnlyTheme} from './model.js?v=sahne1';
 import {examples,modeHelp} from './extra-games.js?v=havuz1';
-import {createMole,renderMole,stopMole,pauseMole} from './mole.js?v=kis1';
+import {createMole,renderMole,stopMole,pauseMole} from './mole.js?v=tahta1';
+import {compactBoard,initialMoleView,needsLandscape,enterMoleLandscape,leaveMoleFullscreen} from './mole-display.js?v=tahta1';
 import {buildMolePool} from './mole-round.js?v=kis1';
 import {createMatch,renderMatch} from './match.js?v=match1';
 import {createQuiz,createTruth,retryMissed,renderQuiz} from './quiz.js?v=retry1';
@@ -97,7 +98,7 @@ $('navHome').onclick=()=>showHome('menuTitle');
 $('navEditor').onclick=showEditor;
 $('menuImport').onclick=()=>{showEditor();$('import').click()};
 document.querySelector('.brand').addEventListener('click',e=>{if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();showHome('menuTitle')});
-function edit(){stopMole(run?.mole);stopWheel(run?.wheel);run=null;delete document.body.dataset.playing;setView('editor');$('game').hidden=true;$('editor').hidden=false;$('play').hidden=false}
+function edit(){leaveMoleFullscreen(run,$('game'));delete $('game').dataset.moleView;stopMole(run?.mole);stopWheel(run?.wheel);run=null;delete document.body.dataset.playing;setView('editor');$('game').hidden=true;$('editor').hidden=false;$('play').hidden=false}
 function load(g){
  edit();original=g??null;active=g?.id??null;type=g?.type??'quiz';theme=g?.theme??'forest';
  $('title').value=g?.title??'';$('rows').value=g?printRows(g.rows,type):'';
@@ -254,14 +255,67 @@ applyImport.onclick=async ()=>{
 };
 $('play').onclick=()=>editAction(()=>start(draft()));
 function start(g,origin='editor',focusId=null,restoreY=window.scrollY,moleSetup){
+ const previous=run,keepBoard=!!(previous?.ownsFullscreen&&moleSetup?.view==='board'&&g.type==='mole');
+ if(!keepBoard)leaveMoleFullscreen(previous,$('game'));
  stopMole(run?.mole);stopWheel(run?.wheel);
  document.body.dataset.playing=g.type;setView('game');
  run={g,origin,focusId,restoreY,order:g.type==='order'?createOrder(g.rows):null,sort:g.type==='sort'?createSort(g.rows):null,deck:g.type==='flash'?createDeck(g.rows):null,boxes:g.type==='box'?createBoxes(g.rows):null,wheel:g.type==='wheel'?createWheel(g.rows):null,quiz:g.type==='quiz'?createQuiz(g.rows):g.type==='tf'?createTruth(g.rows):null,match:g.type==='match'?createMatch(g.rows):null,mole:g.type==='mole'?createMole(g.rows,moleSetup):null};
+ if(run.mole){
+   run.moleView=moleSetup?.view??initialMoleView(innerWidth);
+   run.ownsFullscreen=keepBoard;
+ }else delete $('game').dataset.moleView;
  $('editor').hidden=true;$('play').hidden=true;$('game').hidden=false;render();$('runTitle').focus({preventScroll:true});window.scrollTo(0,0);
 }
+const moleBlocked=session=>needsLandscape(session?.moleView,innerWidth,innerHeight);
+function maybeLockMoleBoard(session){
+ if(compactBoard(innerWidth,innerHeight))
+   enterMoleLandscape(session,$('game'),()=>session===run&&session.moleView==='board');
+}
+function requestMolePlay(begin){
+ if(run.moleView==='board')maybeLockMoleBoard(run);
+ if(!moleBlocked(run)){begin();return;}
+ run.molePending=begin;
+ render();$('mole-rotate')?.focus({preventScroll:true});
+}
+function changeMoleView(view){
+ if(run.moleView===view)return;
+ run.moleView=view;run.molePending=null;
+ if(view==='board'){
+   if(moleBlocked(run))pauseMole(run.mole);
+   maybeLockMoleBoard(run);
+ }else leaveMoleFullscreen(run,$('game'));
+ render();$('mole-view-'+view)?.focus({preventScroll:true});
+}
+function moleOrientationChanged(){
+ if(!run?.mole)return;
+ const blocked=moleBlocked(run);
+ if(blocked&&run.mole.phase==='play'){pauseMole(run.mole);render();return;}
+ if(!blocked&&run.molePending&&!document.hidden){
+   const pending=run.molePending;run.molePending=null;pending();return;
+ }
+ if(blocked!==run.moleOrientationBlocked)render();
+}
+window.addEventListener('resize',moleOrientationChanged);
+document.addEventListener('fullscreenchange',moleOrientationChanged);
+document.addEventListener('visibilitychange',moleOrientationChanged);
 function render(){
  const {g,origin,focusId,restoreY}=run,root=$('game');root.replaceChildren();const top=el('div',undefined,'workhead'),h=el('h3',g.title);h.id='runTitle';h.tabIndex=-1;const back=origin==='home'?button('‹ Oyunlara dön',()=>showHome(focusId,restoreY)):button('Düzenlemeye dön',()=>{edit();$('play').focus()});back.id='runBack';top.append(h,back);root.append(top);
- if(g.type==='mole')top.classList.add('mole-top');
+ if(g.type==='mole'){
+   top.classList.add('mole-top');root.dataset.moleView=run.moleView;
+   const views=el('div',undefined,'mole-view-switch');
+   views.setAttribute('role','group');views.setAttribute('aria-label','Oyun görünümü');
+   for(const [view,label] of [['phone','Telefon'],['board','Akıllı tahta']]){
+     const b=button(label,()=>changeMoleView(view));
+     b.id='mole-view-'+view;b.setAttribute('aria-pressed',String(view===run.moleView));views.append(b);
+   }
+   const actions=el('div',undefined,'mole-view-actions');actions.append(views,back);top.append(actions);
+   run.moleOrientationBlocked=moleBlocked(run);
+   if(run.moleOrientationBlocked){
+     const wait=run.molePending?(run.mole.phase==='paused'?' Tur kaldığı yerden devam edecek.':' Tur başlayacak.'):'';
+     const hint=el('p','Tahta görünümü için telefonu yatay çevir.'+wait,'mole-rotate-hint');
+     hint.id='mole-rotate';hint.tabIndex=-1;hint.setAttribute('role','status');root.append(hint);
+   }
+ }
  if(g.type==='match')top.classList.add('match-top');
  if(g.type==='quiz'||g.type==='tf')top.classList.add('quiz-top');
  if(g.type==='flash')top.classList.add('study-top');
@@ -269,7 +323,7 @@ function render(){
  if(g.type==='box')top.classList.add('vault-top');
  if(g.type==='order'||g.type==='sort')top.classList.add('puzzle-top');
  const box=el('div',undefined,'playbox');box.style.setProperty('--bg',themes[g.theme][1]);box.style.setProperty('--fg',themes[g.theme][2]);root.append(box);
- const ui={el,button,redraw:render,restart:moleSetup=>start(g,origin,focusId,restoreY,run.mole?moleSetup:undefined)};
+ const ui={el,button,redraw:render,restart:moleSetup=>start(g,origin,focusId,restoreY,run.mole?{...moleSetup,view:run.moleView}:undefined)};
  if(run.order)return renderOrder(g,run.order,box,ui);
  if(run.sort)return renderSort(g,run.sort,box,{...ui,retry:()=>{
    const next=retrySort(run.sort);
@@ -285,7 +339,7 @@ function render(){
    run.quiz=next;render();$('quiz-question')?.focus();
  }});
  if(run.match)return renderMatch(g,run.match,box,ui);
- if(run.mole)return renderMole(g,run.mole,box,{...ui,chooseTheme:theme=>{
+ if(run.mole)return renderMole(g,run.mole,box,{...ui,requestPlay:requestMolePlay,chooseTheme:theme=>{
    if(run.mole.phase!=='ready'||g.theme===theme||!Object.hasOwn(themes,theme))return false;
    run.g={...g,theme};return true;
  }});

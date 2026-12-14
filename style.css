@@ -447,3 +447,72 @@ body:has(.mole-stage:is([data-world=space],[data-world=winter])) .mole-top butto
  .mole-stage[data-world=winter] .mole-hole:nth-child(4) .mole-penalty-local{left:0;transform:translateY(33%)}
  .mole-stage[data-world=winter] .mole-hole:nth-child(7) .mole-penalty-local{left:auto;right:0;transform:translateY(33%)}
 }
+
+/* A display mode is a view preference, never a second game session. */
+.mole-view-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:.38rem;margin-inline-start:auto}
+.mole-view-switch{display:inline-flex;flex-wrap:nowrap;gap:.17rem;padding:.17rem;border:1px solid #8492aa67;background:#151e33;border-radius:.69rem}
+.mole-view-switch button{white-space:nowrap;min-height:44px;font-size:.86rem;padding:.29rem .53rem;color:#f3f6fb;background:transparent;border:1px solid transparent}
+.mole-view-switch button[aria-pressed=true]{background:#e5f2ff;color:#1f3246;border-color:#c4def8;box-shadow:0 .14rem 0 #0c183f70;font-weight:850}
+.mole-view-switch button:focus-visible,#runBack:focus-visible{outline:2px solid #ffdf9a;outline-offset:2px}
+.mole-view-actions #runBack{min-height:44px;white-space:nowrap}
+.mole-rotate-hint{margin:.28rem 0 .45rem;padding:.44rem .64rem;background:#fff1c9;color:#352622;border-radius:.65rem;font-weight:750;font-size:.94rem}
+#game[data-mole-view]:fullscreen{box-sizing:border-box;width:100%;height:100%;overflow:auto;overscroll-behavior:contain;background:#172438;padding-inline:.42rem}
+body[data-playing=mole]:has(#game[data-mole-view] .mole-stage[data-phase=play]) header{display:none}
+#game[data-mole-view=phone]{width:min(100%,430px);margin-inline:auto}
+#game[data-mole-view=phone] .mole-top{justify-content:flex-end;min-height:3rem;margin:0;padding:.14rem .32rem}
+#game[data-mole-view=phone] #runTitle{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#game[data-mole-view=phone] .mole-lobby{grid-template-columns:1fr;gap:.2rem;min-height:auto}
+#game[data-mole-view=phone] .mole-copy{grid-row:2}
+#game[data-mole-view=phone] .mole-hero{min-height:8rem;height:clamp(8.5rem,32vw,11rem)}
+#game[data-mole-view=phone] .mole-hero .mole-mascot{width:min(42%,10rem);margin-bottom:4%}
+#game[data-mole-view=phone] .mole-hero::after{width:52%;bottom:3%}
+#game[data-mole-view=phone] .mole-hero::before{width:54%}
+#game[data-mole-view=phone] .mole-display{font-size:clamp(2rem,9vw,3.25rem);margin:.45rem 0 .63rem}
+#game[data-mole-view=phone] .mole-lead{margin:.35rem 0 .76rem}
+#game[data-mole-view=phone] .mole-stage[data-phase=play]{
+ display:flex;flex-direction:column;min-height:min(820px,calc(100svh - 3.55rem));padding:.38rem .46rem max(.7rem,env(safe-area-inset-bottom));box-shadow:none
+}
+#game[data-mole-view=phone] .mole-stage[data-phase=play] .mole-time{order:2;flex-basis:100%}
+#game[data-mole-view=phone] .mole-stage[data-phase=play] .mole-arena{flex:1;display:grid;align-items:center}
+#game[data-mole-view=phone] .mole-stage[data-phase=play] .mole-field{width:100%}
+#game[data-mole-view=phone] .mole-stage[data-phase=play] .mole-hole{min-height:clamp(4.5rem,15svh,7.3rem)}
+#game[data-mole-view=phone] .mole-stage[data-phase=play] .mole-hole .mole-mascot{width:clamp(2.65rem,13vw,4rem)}
+#game[data-mole-view=phone] .mole-stage[data-phase=play] .mole-label{font-size:.94rem;padding:.19rem .29rem;min-width:0}
+#game[data-mole-view=phone] .mole-stage[data-world=winter] .mole-label::before,#game[data-mole-view=phone] .mole-stage[data-world=winter] .mole-label::after{display:none}
+#game[data-mole-view=phone] .mole-stage[data-phase=play] .mole-footer{width:100%}
+body[data-playing=mole]:has(#game[data-mole-view=board]) main{max-width:106rem}
+#game[data-mole-view=board] .mole-stage[data-phase=play]{
+ display:flex;flex-direction:column;min-height:calc(100svh - 5.1rem);
+}
+#game[data-mole-view=board] .mole-stage[data-phase=play] .mole-arena{
+ flex:1;display:grid;align-items:center;
+}
+#game[data-mole-view=board] .mole-field{width:100%;max-width:79rem}
+#game[data-mole-view=board] .mole-stage[data-phase=play] .mole-hole .mole-target .mole-mascot{width:clamp(2.75rem,11vh,7.9rem)}
+#game[data-mole-view=board] .mole-stage[data-phase=play] .mole-label{font-size:clamp(.86rem,2.4vw,1.7rem)}
+#game[data-mole-view=board] .mole-footer{width:100%;max-width:79rem}
+@media(max-width:620px){
+ .mole-view-actions{width:100%;justify-content:space-between;gap:.26rem}
+ .mole-view-switch button{padding-inline:.39rem}
+ .mole-top:not(:has(#runTitle:focus)) #runTitle{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #game[data-mole-view=phone] .mole-stage[data-phase=play]{border-inline:0;border-radius:0}
+}
+@media(orientation:landscape) and (max-height:540px){
+ body[data-playing=mole]:has(#game[data-mole-view=board]) main{padding:.15rem .4rem}
+ #game[data-mole-view=board] #runTitle{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #game[data-mole-view=board] .mole-top{margin:0;padding:0}
+ #game[data-mole-view=board] .mole-view-actions{width:100%;justify-content:space-between}
+ #game[data-mole-view=board] .mole-stage[data-phase=play]{min-height:calc(100svh - 3.35rem);padding:.24rem .45rem .25rem}
+ #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-game-top{margin-bottom:.2rem}
+ #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-question{margin:.11rem auto;padding:.13rem .48rem}
+ #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-question h3{font-size:clamp(1rem,5vh,1.75rem);margin:.07rem 0}
+ #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-field{padding:.1rem 0}
+ #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-hole{min-height:clamp(2.85rem,16svh,4.5rem)}
+ #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-hole .mole-target{padding-bottom:.34rem}
+ #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-hole .mole-target .mole-mascot{width:clamp(1.9rem,11vh,3.9rem)}
+ #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-label{padding:.1rem .35rem;font-size:clamp(.79rem,3.5vh,1.1rem);margin-top:-.25rem}
+ #game[data-mole-view=board] .mole-footer{margin:.15rem auto 0;gap:.25rem}
+ #game[data-mole-view=board] .mole-footer button{min-height:42px;padding:.26rem .52rem}
+}
+#game[data-mole-view=phone] .mole-stage[data-phase=play] .mole-arena,
+#game[data-mole-view=board] .mole-stage[data-phase=play] .mole-arena{width:100%}

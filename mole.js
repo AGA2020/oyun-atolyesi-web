@@ -124,7 +124,7 @@ export function strikeMole(state,rows,expected,now=Date.now(),random=Math.random
  state.nextAt=state.impact.until+stay(state);
  return true;
 }
-export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme}){
+export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,requestPlay=begin=>begin()}){
  const total=st.pool?.correct??g.rows.length,doc=box.ownerDocument;
  const [world,symbol]=worlds[g.theme]??worlds.forest;
  const displayPhase=st.phase==='paused'?'paused':st.impact?'play':st.phase;
@@ -136,6 +136,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme}){
  const penaltyEnd=()=>st.round?.penaltyUntil||(st.impact?.penalty?st.impact.until:0);
  const penaltyText=()=>`Yeni çıkış: ${(Math.max(0,penaltyEnd()-Date.now())/1000).toFixed(1).replace('.',',')} sn`;
  const focus=id=>doc.getElementById(id)?.focus({preventScroll:true});
+ const scrollToPlay=()=>{doc.defaultView?.scrollTo(0,0);doc.fullscreenElement?.scrollTo(0,0);};
  const focusTarget=()=>{const target=doc.querySelector('#game .mole-target:is(button)')?.id;focus(target||'mole-status');};
  const refresh=preferred=>{
    const old=preferred??doc.activeElement?.id;
@@ -171,7 +172,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme}){
  };
  const start=()=>{
    if(!startMole(st,g.rows,st.setup.duration,Date.now(),Math.random,st.setup.limited))return;
-   audio.play('start');arm();redraw();if(st.round)focusTarget();else focus('mole-target');
+   audio.play('start');arm();redraw();scrollToPlay();if(st.round)focusTarget();else focus('mole-target');
  };
  if(displayPhase==='ready'){
    const lobby=el('div',undefined,'mole-lobby'),copy=el('div',undefined,'mole-copy');
@@ -214,7 +215,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme}){
      ?'Yanlış vuruş veya kaçan doğru bir can götürür. Hızlı doğru vuruş bonus verir.'
      :'Yanlış vuruşta yeni köstebekler 5,5 saniye bekler.','mole-setup-note'));
    const controls=el('div',undefined,'tools mole-controls');
-   controls.append(button('Başla',start,'primary mole-start'),soundControl());
+   controls.append(button('Başla',()=>requestPlay(start),'primary mole-start'),soundControl());
    copy.append(controls);
    const hints=el('div',undefined,'mole-hints');
    hints.append(el('span',st.pool?st.pool.entries.length+' köstebek':total+' soru'),el('span','Tek oyunculu'));copy.append(hints);
@@ -225,7 +226,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme}){
  if(displayPhase==='paused'){
    const panel=el('div',undefined,'mole-finish mole-paused'), heading=el('h3','Oyun duraklatıldı');
    const meta=st.deadline===null?molePaces[st.pace].label+' tempo':'Kalan süre: '+seconds()+' sn';
-   const go=button('Devam et',()=>{if(resumeMole(st)){arm();redraw();if(st.round)focusTarget();else focus(st.impact?'mole-status':'mole-target')}},'primary');go.id='mole-resume';
+   const go=button('Devam et',()=>requestPlay(()=>{if(resumeMole(st)){arm();redraw();scrollToPlay();if(st.round)focusTarget();else focus(st.impact?'mole-status':'mole-target')}}),'primary');go.id='mole-resume';
    panel.append(portrait(el,'normal',g.theme),heading,el('p',meta),go,soundControl());box.append(panel);return;
  }
  if(['done','time','lost'].includes(displayPhase)){
