@@ -2,6 +2,15 @@ export const compactBoard=(width,height)=>Math.min(width,height)<=640;
 export const initialMoleView=width=>width<=620?'phone':'board';
 export const needsLandscape=(view,width,height)=>view==='board'&&compactBoard(width,height)&&width<height;
 
+// A queued start/resume survives the choice of how to leave the portrait guard.
+export function runPendingMolePlay(session,blocked,hidden=false){
+ if(blocked||hidden||!session?.molePending)return false;
+ const play=session.molePending;
+ session.molePending=null;
+ play();
+ return true;
+}
+
 export function leaveMoleFullscreen(session,root,doc=document,orientation=screen.orientation){
  if(!session?.ownsFullscreen)return;
  session.ownsFullscreen=false;

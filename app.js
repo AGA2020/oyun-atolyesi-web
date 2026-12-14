@@ -3,7 +3,7 @@ import {findGames} from './game-search.js?v=1';
 import {types,themes,checkedGame,parseRows,printRows,parseImport,choiceTypes,moleOnlyTheme} from './model.js?v=sahne1';
 import {examples,modeHelp} from './extra-games.js?v=havuz1';
 import {createMole,renderMole,stopMole,pauseMole} from './mole.js?v=ses2';
-import {compactBoard,initialMoleView,needsLandscape,enterMoleLandscape,leaveMoleFullscreen} from './mole-display.js?v=tahta1';
+import {compactBoard,initialMoleView,needsLandscape,enterMoleLandscape,leaveMoleFullscreen,runPendingMolePlay} from './mole-display.js?v=yon2';
 import {buildMolePool} from './mole-round.js?v=rapor1';
 import {blankMoleLists,readMoleLists,moleRowsFromLists} from './mole-editor.js?v=liste1';
 import {createMatch,renderMatch} from './match.js?v=match1';
@@ -321,20 +321,20 @@ function requestMolePlay(begin){
 }
 function changeMoleView(view){
  if(run.moleView===view)return;
- run.moleView=view;run.molePending=null;
+ run.moleView=view;
  if(view==='board'){
    if(moleBlocked(run))pauseMole(run.mole);
    maybeLockMoleBoard(run);
  }else leaveMoleFullscreen(run,$('game'));
- render();$('mole-view-'+view)?.focus({preventScroll:true});
+ if(runPendingMolePlay(run,moleBlocked(run),document.hidden))return;
+ render();
+ $('mole-view-'+view)?.focus({preventScroll:true});
 }
 function moleOrientationChanged(){
  if(!run?.mole)return;
  const blocked=moleBlocked(run);
  if(blocked&&run.mole.phase==='play'){pauseMole(run.mole);render();return;}
- if(!blocked&&run.molePending&&!document.hidden){
-   const pending=run.molePending;run.molePending=null;pending();return;
- }
+ if(runPendingMolePlay(run,blocked,document.hidden))return;
  if(blocked!==run.moleOrientationBlocked)render();
 }
 window.addEventListener('resize',moleOrientationChanged);
@@ -354,7 +354,7 @@ function render(){
    run.moleOrientationBlocked=moleBlocked(run);
    if(run.moleOrientationBlocked){
      const wait=run.molePending?(run.mole.phase==='paused'?' Tur kaldığı yerden devam edecek.':' Tur başlayacak.'):'';
-     const hint=el('p','Tahta görünümü için telefonu yatay çevir.'+wait,'mole-rotate-hint');
+     const hint=el('p','Tahta görünümü için cihazı yatay çevir veya Telefon’a geç.'+wait,'mole-rotate-hint');
      hint.id='mole-rotate';hint.tabIndex=-1;hint.setAttribute('role','status');root.append(hint);
    }
  }

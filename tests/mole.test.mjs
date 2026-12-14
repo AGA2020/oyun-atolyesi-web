@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {createMole,molePaces,pauseMole,resumeMole,setMoleSetup,startMole,stepMole} from '../mole.js';
 import {buildMolePool,MOLE_HOLES,MOLE_WRONG_WAIT,strikePool,poolReview} from '../mole-round.js';
-import {initialMoleView,needsLandscape,enterMoleLandscape,leaveMoleFullscreen} from '../mole-display.js';
+import {initialMoleView,needsLandscape,enterMoleLandscape,leaveMoleFullscreen,runPendingMolePlay} from '../mole-display.js';
 
 const random=()=>.4;
 const rows=[['Meyveleri vur!','Elma','Havuç'],['Meyveleri vur!','Armut','Biber']];
@@ -183,4 +183,17 @@ test('Yılbaşı ve Uzay vuruş sinyalleri farklı, ses kapalıyken çalışmaz'
  assert.equal(audio.play('good','space'),true);assert.ok(commands.includes('dust'));
  audio.toggle();const n=commands.length;
  assert.equal(audio.play('bad','space'),false);assert.equal(commands.length,n);assert.equal(storage.value,'1');
+});
+
+test('yön beklerken Telefon’a geçmek aynı turu yalnızca bir kez başlatır',()=>{
+ let n=0;
+ const session={moleView:'board',molePending:()=>{assert.equal(session.molePending,null);n++;}};
+ const attempt=hidden=>runPendingMolePlay(session,needsLandscape(session.moleView,390,800),hidden);
+ assert.equal(attempt(false),false);assert.equal(n,0);
+ session.moleView='phone';
+ assert.equal(attempt(true),false);assert.equal(n,0);
+ assert.equal(attempt(false),true);assert.equal(attempt(false),false);assert.equal(n,1);
+ session.moleView='board';session.molePending=()=>n++;
+ assert.equal(runPendingMolePlay(session,needsLandscape('board',800,390)),true);
+ assert.equal(n,2);
 });
