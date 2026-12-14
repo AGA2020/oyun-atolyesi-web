@@ -2,7 +2,7 @@ import {shuffle} from './model.js?v=sahne1';
 
 const normalize=text=>text.normalize('NFC').trim().replace(/\s+/gu,' ').toLocaleLowerCase('tr');
 export const MOLE_HOLES=10;
-export const MOLE_WRONG_WAIT=5500;
+export const MOLE_WRONG_WAIT=4000;
 const retreatTime=300;
 const reactionTime=440;
 const cadence=(pace,roll)=>Math.round(pace.decoy*(.43+roll*.19));

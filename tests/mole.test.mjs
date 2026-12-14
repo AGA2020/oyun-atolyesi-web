@@ -72,7 +72,8 @@ test('doğru vuruş komşuyu söndürmez ve ikinci kez puan vermez',()=>{
  assert.equal(state.round.active.size,active.length-1);
 });
 
-test('yanlış vuruş 5,5 saniye, komşu geri gelir ve sayaç akmaya devam eder',()=>{
+test('yanlış vuruş 4 saniye, komşu geri gelir ve sayaç akmaya devam eder',()=>{
+ assert.equal(MOLE_WRONG_WAIT,4000);
  const state=make(),time=findWrongWindow(state);
  const entries=[...state.round.active.values()],wrong=entries.find(m=>!m.correct),other=entries.find(m=>m!==wrong);
  assert.ok(wrong&&other);

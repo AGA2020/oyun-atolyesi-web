@@ -1,5 +1,5 @@
 import {shuffle,themes} from './model.js?v=sahne1';
-import {buildMolePool,startPool,stepPool,strikePool,resumePool,MOLE_HOLES,MOLE_WRONG_WAIT,loseLives,poolReview} from './mole-round.js?v=sade1';
+import {buildMolePool,startPool,stepPool,strikePool,resumePool,MOLE_HOLES,MOLE_WRONG_WAIT,loseLives,poolReview} from './mole-round.js?v=ceza4';
 import {createMoleAudio} from './mole-audio.js?v=ses2';
 
 const audio=createMoleAudio();
