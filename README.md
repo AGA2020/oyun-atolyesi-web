@@ -16,3 +16,8 @@ Kayıtlı oyunlarda **Paylaş**, düzenleyicide **Diğer → Bağlantıyla payla
 - Köstebek Vurmaca: Köstebekler delikten yükselir ve vuruş olmadığında geri çekilir; dokunma alanı sabittir. Rahat, Normal ve Hızlı tempolar ve süreyi koruyan duraklatma eklenmiştir. Sekme gizlenirse oyun duraklar.
 - Karışık Cümle: Dokunarak bir kelimeyi seç, oklarla taşı veya havuza geri gönder. Masaüstünde sürükleme ve ok tuşları da çalışır.
 - Gruplara Ayır: Sonuç ekranında sadece yanlış öğeleri tekrar çöz. Özgün içerik ve bütün grup seçenekleri korunur.
+
+## Köstebek sahneleri
+
+- **Uzay / Ay Üssü** ve **Yılbaşı / Kış Şenliği** iki ayrı sahnedir. Ana ekrandaki tema seçicisinden örnek oyunda, düzenleyicide ise Köstebek Vurmaca türünü seçince kullanılabilir.
+- Yeni temalar sayacı, tempo ayarlarını, puanlamayı ve dokunma alanını değiştirmez. Tema oyunla kaydedilir ve paylaşım bağlantısında korunur.

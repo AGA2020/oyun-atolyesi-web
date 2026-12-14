@@ -163,3 +163,57 @@ body[data-playing=match] .work{background:none;border:0;padding:0}
 .mole-pace-hint{margin:.23rem 0 .45rem;font-size:.84rem}
 .mole-paused .primary{min-height:44px}
 @media(max-width:400px){.mole-speed-options button{flex:1 1 auto}}
+
+/* Köstebek sahneleri: dekor katmanları oyunun düzenini ve hedef alanını değiştirmez. */
+.mole-stage[data-world=space]{
+ --sky1:#111b43;--sky2:#432764;--ground1:#8376b1;--ground2:#433575;
+ --hole:#1b183b;--rim:#aea2d0;--lip:#63548f;--glow:#94faed;--label:#e2ffff;
+ --horizon:url('mole-space-scene.svg') center / cover no-repeat;
+}
+.mole-stage[data-world=winter]{
+ --sky1:#1d284d;--sky2:#66445f;--ground1:#d3e9f2;--ground2:#8aaccb;
+ --hole:#233552;--rim:#f3fbfe;--lip:#a0bed6;--glow:#ffe2a3;--label:#fff3db;
+ --horizon:url('mole-winter-scene.svg') center / cover no-repeat;
+}
+body:has(.mole-stage[data-world=space]){background:#111631}
+body:has(.mole-stage[data-world=winter]){background:#1c2540}
+body:has(.mole-stage:is([data-world=space],[data-world=winter])) header{background:#101629;border-color:#ffffff2d}
+body:has(.mole-stage:is([data-world=space],[data-world=winter])) .mole-top button{background:#263051;border-color:#657295}
+.mole-stage:is([data-world=space],[data-world=winter]) .mole-question{background:#121a35e8}
+.mole-stage:is([data-world=space],[data-world=winter]) .mole-metric,
+.mole-stage:is([data-world=space],[data-world=winter]) .mole-clock{background:#111a34dd}
+.mole-stage:is([data-world=space],[data-world=winter]) .mole-lead,
+.mole-stage:is([data-world=space],[data-world=winter]) .mole-feedback{text-shadow:0 2px 6px #101224,0 1px 3px #101224}
+.mole-stage:is([data-world=space],[data-world=winter]) .mole-finish{background:#171c36d6;border-radius:16px}
+.mole-stage:is([data-world=space],[data-world=winter]) .mole-deco{display:none}
+.mole-stage[data-world=space] .mole-arena{
+ background:radial-gradient(ellipse at 90% 22%,#34275179 0 4%,transparent 4.8%),
+ radial-gradient(ellipse at 12% 83%,#3829519c 0 6%,transparent 6.9%),
+ radial-gradient(ellipse at 54% 50%,#d7c5ff4f,transparent 68%),
+ linear-gradient(166deg,#a58eba,#615789 54%,#3f365d);
+}
+.mole-stage[data-world=space] .mole-hole:before{
+ border-color:#a698c8 #9183b2 #c7acdd;box-shadow:inset 0 .45rem .55rem #100e26cf,0 .3rem 0 #59507e,0 .55rem .75rem #27213e9e;
+}
+.mole-stage[data-world=winter] .mole-arena{
+ background:radial-gradient(ellipse at 21% 18%,#f8fdffdf,transparent 56%),
+ radial-gradient(ellipse at 86% 72%,#fafaffaa,transparent 42%),linear-gradient(166deg,#daeef7,#91aecb);
+}
+.mole-stage[data-world=winter] .mole-hole:before{
+ border-color:#e9f8ff #effaff #fff;box-shadow:inset 0 .45rem .53rem #161e45a8,0 .23rem 0 #abc9de,0 .5rem .75rem #2d46636b;
+}
+.mole-stage[data-world=winter] .mole-hole:after{background:#e5f6fc;opacity:.95}
+.mole-stage[data-world=space] .mole-hero:before{background:radial-gradient(circle,#9cfff067,#9cfff01d 56%,transparent 61%)}
+.mole-stage[data-world=winter] .mole-hero:before{background:radial-gradient(circle,#ffce8660,#ffbd4822 56%,transparent 61%)}
+.mole-stage:is([data-world=space],[data-world=winter]) .mole-reaction[data-hit=good]::after{
+ content:'';position:absolute;inset:13% 3% 21%;z-index:2;pointer-events:none;
+ background:radial-gradient(circle at 12% 14%,var(--glow) 0 3%,transparent 4%),
+ radial-gradient(circle at 92% 30%,white 0 2.5%,transparent 4%),
+ radial-gradient(circle at 19% 78%,white 0 2.5%,transparent 4%),
+ radial-gradient(circle at 85% 84%,var(--glow) 0 3.5%,transparent 5%);
+ animation:mole-theme-puff .38s ease-out both;
+}
+@keyframes mole-theme-puff{from{opacity:1;transform:scale(.5) translateY(.25rem)}to{opacity:0;transform:scale(1.35) translateY(-.55rem)}}
+@media(prefers-reduced-motion:reduce){
+ .mole-stage:is([data-world=space],[data-world=winter]) .mole-reaction[data-hit=good]::after{display:none}
+}

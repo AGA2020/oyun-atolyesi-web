@@ -1,4 +1,4 @@
-import {types,themes,checkedGame} from './model.js';
+import {types,themes,checkedGame,moleOnlyTheme} from './model.js?v=sahne1';
 import {examples} from './extra-games.js?v=puzzles1';
 export const menuGames=[
  ['mole','✦','#f9d969','#713b61'],
@@ -15,14 +15,14 @@ const sampleThemes={mole:'forest',quiz:'night',match:'forest',wheel:'sun',box:'o
 export function menuExample(type,theme){
  if(!Object.hasOwn(sampleThemes,type))throw Error('Bu oyun türü bulunamadı.');
  const title=types[type];
- return checkedGame({type,title,theme:theme||sampleThemes[type],rows:examples[type]});
+ return checkedGame({type,title,theme:theme&&(type==='mole'||!moleOnlyTheme(theme))?theme:sampleThemes[type],rows:examples[type]});
 }
 export function renderMenu({doc,el,button,games,empty,share,play}){
  const grid=doc.getElementById('menuGames'), saved=doc.getElementById('menuSaved'), select=doc.getElementById('menuTheme');
  if(!select.options.length){
    const defaultOption=el('option','Oyuna göre');defaultOption.value='';
    select.append(defaultOption);
-   for(const [id,theme] of Object.entries(themes)){const opt=el('option',theme[0]);opt.value=id;select.append(opt)}
+   for(const [id,theme] of Object.entries(themes)){const opt=el('option',theme[0]+(moleOnlyTheme(id)?' · Köstebek':''));opt.value=id;select.append(opt)}
  }
  if(!grid.childElementCount){
    for(const [type,mark,paper,ink] of menuGames){

@@ -1,4 +1,4 @@
-import {checkedGame} from './model.js';
+import {checkedGame} from './model.js?v=sahne1';
 
 const PREFIX='#oyun=';
 const ENCODE_LIMIT=7000, JSON_LIMIT=60_000;

@@ -1,4 +1,4 @@
-import {shuffle} from './model.js';
+import {shuffle} from './model.js?v=sahne1';
 import {createMoleAudio} from './mole-audio.js?v=ses1';
 
 const audio=createMoleAudio();
@@ -11,12 +11,13 @@ export const molePaces={
 };
 const worlds={
  forest:['Yosunlu Orman','✿'],night:['Ay Bahçesi','☾'],sun:['Güneşli Vadi','☀'],
- berry:['Meyve Tarlası','✿'],ocean:['Mercan Koyu','≈']
+ berry:['Meyve Tarlası','✿'],ocean:['Mercan Koyu','≈'],space:['Ay Üssü','✷'],winter:['Kış Şenliği','❄']
 };
 const faces={normal:'mole-mascot.svg',bonk:'mole-bonk.svg',startled:'mole-startled.svg'};
-function portrait(el,face='normal'){
+function portrait(el,face='normal',world){
  const img=el('img',undefined,'mole-mascot');
- img.src=new URL(faces[face],import.meta.url).href;
+ const file=world==='space'||world==='winter'?world+'-'+faces[face]:faces[face];
+ img.src=new URL(file,import.meta.url).href;
  img.alt='';img.decoding='async';img.draggable=false;return img;
 }
 function metric(el,label,value){
@@ -159,7 +160,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart}){
    copy.append(controls);const hints=el('div',undefined,'mole-hints');
    hints.append(el('span',total+' soru'),el('span','Tek oyunculu'));copy.append(hints);
    const hero=el('div',undefined,'mole-hero');hero.setAttribute('aria-hidden','true');
-   hero.append(el('span',symbol,'mole-world-symbol'),portrait(el),el('span','✦','mole-spark one'),el('span','✦','mole-spark two'));
+   hero.append(el('span',symbol,'mole-world-symbol'),portrait(el,'normal',g.theme),el('span','✦','mole-spark one'),el('span','✦','mole-spark two'));
    lobby.append(copy,hero);box.append(lobby);return;
  }
  if(displayPhase==='paused'){
@@ -173,7 +174,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart}){
    const heading=el('h3',st.phase==='time'?'Süre doldu':`Sonuç: ${st.score} / ${total}`);
    heading.id='mole-result';heading.tabIndex=-1;
    const end=el('div',undefined,'mole-finish');
-   end.append(portrait(el),el('p',symbol+' '+world,'mole-kicker'),heading,el('p',`Doğru: ${st.score} / ${total} · Yanlış dokunuş: ${st.wrong}`),button('Yeniden oyna',restart,'primary'),soundControl());
+   end.append(portrait(el,'normal',g.theme),el('p',symbol+' '+world,'mole-kicker'),heading,el('p',`Doğru: ${st.score} / ${total} · Yanlış dokunuş: ${st.wrong}`),button('Yeniden oyna',restart,'primary'),soundControl());
    box.append(end);return;
  }
  const visibleIndex=st.impact?.oldIndex??st.index;
@@ -195,7 +196,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart}){
    if(st.impact?.hole===i){
      const impact=el('span',undefined,'mole-target mole-reaction');
      impact.dataset.hit=st.impact.correct?'good':'bad';impact.setAttribute('aria-hidden','true');
-     impact.append(portrait(el,st.impact.correct?'bonk':'startled'),el('span',st.impact.text,'mole-label'));
+     impact.append(portrait(el,st.impact.correct?'bonk':'startled',g.theme),el('span',st.impact.text,'mole-label'));
      hole.append(impact);
    }else if(!st.impact&&i===st.hole){
      const expected=st.current;
@@ -212,7 +213,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart}){
      riser.style.setProperty('--mole-duck-time',pace.duck+'ms');
      riser.style.setProperty('--mole-visible-age',Math.max(0,stay(st)-remaining)+'ms');
      riser.style.setProperty('--mole-visible-left',remaining+'ms');
-     riser.append(portrait(el),el('span',expected.text,'mole-label'));b.append(riser);
+     riser.append(portrait(el,'normal',g.theme),el('span',expected.text,'mole-label'));b.append(riser);
      b.addEventListener('pointerdown',e=>{
        if(e.pointerType==='mouse'||!e.isPrimary||e.button!==0)return;
        e.preventDefault();strike();

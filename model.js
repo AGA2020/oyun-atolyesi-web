@@ -1,5 +1,6 @@
 export const types = {quiz:'Çoktan seçmeli', match:'Eşleştirme', flash:'Bilgi kartları', wheel:'Çark', box:'Kutuyu Aç', order:'Karışık Cümle', sort:'Gruplara Ayır', tf:'Doğru / Yanlış', mole:'Köstebek Vurmaca'};
-export const themes = {forest:['Orman','#e0f2d9','#163624'], night:['Gece','#24214e','#fff'], sun:['Gün ışığı','#fff0ae','#392b12'], berry:['Orman meyvesi','#ffe2f1','#42172e'], ocean:['Okyanus','#d9efff','#17394d']};
+export const themes = {forest:['Orman','#e0f2d9','#163624'], night:['Gece','#24214e','#fff'], sun:['Gün ışığı','#fff0ae','#392b12'], berry:['Orman meyvesi','#ffe2f1','#42172e'], ocean:['Okyanus','#d9efff','#17394d'], space:['Uzay','#e3faff','#17254a'], winter:['Yılbaşı','#fff3df','#472744']};
+export const moleOnlyTheme=theme=>theme==='space'||theme==='winter';
 const own=(o,k)=>Object.hasOwn(o,k);
 export const choiceTypes=new Set(['quiz','mole']);
 const singleColumn=new Set(['wheel','box','order']);
@@ -59,7 +60,7 @@ function validateRow(cells,type,i){
   return row;
 }
 export function checkedGame(raw){
-  if(!raw||!own(types,raw.type)||!own(themes,raw.theme)||typeof raw.title!=='string'||!raw.title.trim()||raw.title.length>100) throw Error('Oyun adı, türü veya teması geçersiz.');
+  if(!raw||!own(types,raw.type)||!own(themes,raw.theme)||(moleOnlyTheme(raw.theme)&&raw.type!=='mole')||typeof raw.title!=='string'||!raw.title.trim()||raw.title.length>100) throw Error('Oyun adı, türü veya teması geçersiz.');
   if(!Array.isArray(raw.rows)||raw.rows.length<1||raw.rows.length>250)throw Error('Oyun içeriği geçersiz.');
   const rows=raw.rows.map((r,i)=>validateRow(r,raw.type,i));
   if(raw.type==='sort'){

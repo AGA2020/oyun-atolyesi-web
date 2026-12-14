@@ -1,16 +1,16 @@
-import {libraryKey,openLibrary} from './library.js?v=save1';
+import {libraryKey,openLibrary} from './library.js?v=sahne1';
 import {findGames} from './game-search.js?v=1';
-import {types,themes,checkedGame,parseRows,printRows,parseImport,choiceTypes} from './model.js';
+import {types,themes,checkedGame,parseRows,printRows,parseImport,choiceTypes,moleOnlyTheme} from './model.js?v=sahne1';
 import {examples,modeHelp} from './extra-games.js?v=compact1';
-import {createMole,renderMole,stopMole,pauseMole} from './mole.js?v=tempo1';
+import {createMole,renderMole,stopMole,pauseMole} from './mole.js?v=sahne1';
 import {createMatch,renderMatch} from './match.js?v=match1';
 import {createQuiz,createTruth,retryMissed,renderQuiz} from './quiz.js?v=retry1';
 import {createDeck,renderDeck} from './deck.js?v=cards1';
 import {createWheel,renderWheel,stopWheel} from './wheel.js?v=wheel1';
 import {createBoxes,renderBoxes} from './box.js?v=box1';
 import {createOrder,createSort,renderOrder,renderSort,retrySort} from './puzzles.js?v=oynanis1';
-import {renderMenu} from './menu.js?v=share1';
-import {createGameLink,readGameLink,hasGameLink} from './share.js?v=share1';
+import {renderMenu} from './menu.js?v=sahne1';
+import {createGameLink,readGameLink,hasGameLink} from './share.js?v=sahne1';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
@@ -64,11 +64,12 @@ function list(){
 function chips(){
  for(const [target,options,chosen,set] of [['types',types,type,t=>{
    const previous=$('rows').value,old=type;type=t;
+   if(t!=='mole'&&moleOnlyTheme(theme))theme='forest';
    if(t==='wheel'&&old!=='wheel'&&previous.trim()){try{$('rows').value=parseRows(previous,old).map(r=>r[0]).join('\n')}catch{}}
    if((t==='flash'||t==='match')&&old==='quiz'&&previous.trim()){try{$('rows').value=printRows(parseRows(previous,old).map(r=>r.slice(0,2)),t)}catch{}}
    if((t==='flash'||t==='match')&&old==='wheel'&&previous.trim()){$('rows').value=printRows(previous.split(/\r?\n/).filter(Boolean).map(x=>[x,x]),t)}
    if(t==='quiz'&&old!=='quiz')status('Çoktan seçmeli oyun için her soruya bir yanlış seçenek ekle.');
- }],['themes',Object.fromEntries(Object.entries(themes).map(([k,v])=>[k,v[0]])),theme,t=>theme=t]]){
+ }],['themes',Object.fromEntries(Object.entries(themes).filter(([k])=>type==='mole'||!moleOnlyTheme(k)).map(([k,v])=>[k,v[0]])),theme,t=>theme=t]]){
    $(target).replaceChildren(...Object.entries(options).map(([k,label])=>{const b=button(label,()=>{set(k);chips();$(target).querySelector('[aria-pressed="true"]')?.focus()});b.setAttribute('aria-pressed',String(k===chosen));return b}));
  }
  $('hint').textContent=modeHelp(type);
@@ -217,7 +218,7 @@ $('previewImport').onclick=async ()=>{
    const f=$('file').files[0];if(f&&f.size>10_000_000)throw Error('Dosya 10 MB’dan büyük.');
    const text=f?await f.text():$('paste').value;
    if(revision!==importGeneration||!$('importer').open)return;
-   const incoming=parseImport(text,{fileName:f?.name,type:importType.value,title:$('importTitle').value,theme,format:format.value});
+   const incoming=parseImport(text,{fileName:f?.name,type:importType.value,title:$('importTitle').value,theme:importType.value!=='mole'&&moleOnlyTheme(theme)?'forest':theme,format:format.value});
    const total=incoming.reduce((count,g)=>count+g.rows.length,0);
    preview.append(el('strong',`${incoming.length} oyun · ${total} öğe hazır`));
    const list=el('ol');

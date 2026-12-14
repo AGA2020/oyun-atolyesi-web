@@ -1,4 +1,4 @@
-import {checkedGame} from './model.js';
+import {checkedGame} from './model.js?v=sahne1';
 
 export const libraryKey='oyun-atolyesi-v1';
 
