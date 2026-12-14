@@ -314,7 +314,7 @@ test('Fen ünite ve konu seçimleri yalnızca ilgili oyuna gider',async()=>{
      assert.ok(!allIds.has(topic.game.id));allIds.add(topic.game.id);
    }
  }
- assert.equal(allIds.size,13);
+ assert.equal(allIds.size,14);
  assert.equal(selectScience('6','elektrik','yalitkanlar').topic.game.title,'Elektrik yalıtkanları');
  assert.equal(selectScience('6','yansima','yalitkanlar').topic.game.title,'Düzgün yansıma');
  assert.equal(selectScience('8','yansima','duzgun-yansima').topic.game.title,'Basit makineler');
@@ -382,7 +382,7 @@ test('sekizinci sınıfta çizimli kaldıraç turu altı farklı çizim kullanı
  assert.equal(pool.correct,3);
  assert.equal(pool.entries.length,6);
  assert.ok(pool.entries.every(({text})=>visualMoleAnswer(text)?.src));
- assert.equal(moleVisualOptions().length,12);
+ assert.equal(moleVisualOptions().filter(({token})=>visualMoleAnswer(token).kind!=='circuit').length,12);
 });
 
 test('tekrar turu sadece kaçan doğruları alır ve asıl havuzu değiştirmez',async()=>{
@@ -412,4 +412,26 @@ test('Fen konu bağlantısı yalnız seçilen etkinliği açar ve bozuk seçimi 
  assert.equal(readScienceLink('?sinif=8&unite=elektrik&konu=yalitkanlar'),null);
  assert.equal(readScienceLink('?sinif=6&unite=elektrik'),null);
  assert.throws(()=>createScienceLink(url.href,'6','yansima','iletkenler'));
+});
+
+test('altıncı sınıf devre bağlantısı sekiz farklı şema açar ve sağlam yolları doğru sayar',async()=>{
+ const {readScienceLink}=await import('../science-games.js');
+ const {visualMoleAnswer,moleVisualOptions}=await import('../mole-visuals.js');
+ const selection=readScienceLink('?sinif=6&unite=elektrik&konu=devreler');
+ const pool=buildMolePool(selection.topic.game.rows);
+ assert.equal(pool.goal,'Ampulün yanacağı devreleri vur!');
+ assert.equal(pool.correct,4);
+ assert.equal(pool.entries.length,8);
+ const diagrams=pool.entries.map(({text,correct})=>{
+  const art=visualMoleAnswer(text);
+  assert.equal(art.kind,'circuit');
+  assert.ok(moleVisualOptions().some(x=>x.token===text));
+  const svg=decodeURIComponent(art.src.split(',')[1]);
+  const open=svg.includes('M31 13 49 4');
+  const broken=svg.includes('M68 13v15m0 23v16');
+  assert.equal(correct,!open&&!broken);
+  assert.ok(svg.includes('stroke="#172e49"'));
+  return svg;
+ });
+ assert.equal(new Set(diagrams).size,8);
 });

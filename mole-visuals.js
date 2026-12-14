@@ -1,4 +1,22 @@
+// Use the same ink and unlit lamp symbol for every diagram: only continuity differs.
+function circuit(angle,interruption=''){
+ const right=interruption==='wire'?'M68 13v15m0 23v16':'M68 13v54';
+ const lever=interruption==='switch'?'M31 13 49 4':'M31 13H49';
+ return '<g transform="rotate('+angle+' 40 40)" fill="none" stroke="#172e49" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">'+
+ '<path d="M15 54V67H31M49 67H68M15 30V13H31M49 13H68'+right+'"/>'+
+ '<circle cx="15" cy="42" r="12"/><path d="m10 37 10 10m0-10-10 10"/>'+
+ '<path d="M31 67h4m10 0h4M35 56v22m10-17v12'+lever+'"/>'+
+ '<circle cx="31" cy="13" r="1.8"/><circle cx="49" cy="13" r="1.8"/></g>';
+}
 const objects={
+ 'devre-üst-kapalı':['Üstteki anahtar kapalı',circuit(0),'circuit'],
+ 'devre-üst-açık':['Üstteki anahtar açık',circuit(0,'switch'),'circuit'],
+ 'devre-sol-kapalı':['Soldaki anahtar kapalı',circuit(270),'circuit'],
+ 'devre-sol-açık':['Soldaki anahtar açık',circuit(270,'switch'),'circuit'],
+ 'devre-alt-kapalı':['Alttaki anahtar kapalı',circuit(180),'circuit'],
+ 'devre-alt-açık':['Alttaki anahtar açık',circuit(180,'switch'),'circuit'],
+ 'devre-sağ-sağlam':['Sağda kapalı anahtar, kablo sağlam',circuit(90),'circuit'],
+ 'devre-sağ-kopuk':['Sağda kapalı anahtar, alttaki kablo kopuk',circuit(90,'wire'),'circuit'],
  'güneş':['Güneş','<g fill="#ffd965" stroke="#f4a247" stroke-width="3"><path d="M40 3v10m0 54v10M3 40h10m54 0h10M14 14l7 7m38 38 7 7m0-52-7 7M21 59l-7 7" stroke-linecap="round"/><circle cx="40" cy="40" r="24"/></g><circle cx="32" cy="31" r="7" fill="#fff1a6" opacity=".75"/>'],
  'dünya':['Dünya','<circle cx="40" cy="40" r="30" fill="#5bb9fc" stroke="#15568d" stroke-width="3"/><path fill="#75cf83" d="M16 27l12-11 12 5-2 8 10 9-12 4-8-8-7 4-5-2zm21 17 15 2 2 12-8 10-9-9zm29-23 4 13-6 7-8-4-4-7 7-10z"/><path fill="none" stroke="#cff7ff" stroke-width="2" stroke-linecap="round" d="M17 39c0-9 4-14 8-17M54 61l6-5"/>'],
  'ay':['Ay','<circle cx="40" cy="40" r="29" fill="#d9e1ef" stroke="#7c8ba6" stroke-width="3"/><g fill="#9daac0" stroke="#c3ccdb" stroke-width="2"><circle cx="26" cy="28" r="8"/><circle cx="48" cy="47" r="10"/><circle cx="54" cy="24" r="5"/><circle cx="29" cy="57" r="4"/></g><path d="M18 46a23 23 0 0 1 7-24" fill="none" stroke="#f6fbff" stroke-width="2" stroke-linecap="round"/>'],
@@ -17,9 +35,9 @@ export function visualMoleAnswer(value){
  if(!match)return null;
  const key=match[1].trim().toLocaleLowerCase('tr');
  if(!Object.hasOwn(objects,key))return null;
- const [name,shape]=objects[key];
+ const [name,shape,kind]=objects[key];
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">'+shape+'</svg>';
- return {name,src:'data:image/svg+xml,'+encodeURIComponent(svg)};
+ return {name,kind,src:'data:image/svg+xml,'+encodeURIComponent(svg)};
 }
 export const visualMoleName=value=>visualMoleAnswer(value)?.name??value;
 

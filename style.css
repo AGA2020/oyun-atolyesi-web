@@ -828,3 +828,14 @@ body[data-playing=mole]:has(.mole-stage[data-phase=intro]) header{display:none}
  100%{opacity:0;transform:translate(-50%,-.25em) scale(.94)}
 }
 @media(prefers-reduced-motion:reduce){.mole-hit-verdict{animation:none;transform:translateX(-50%)}}
+
+/* Circuit diagrams need a little more room than the single-object icons. */
+.mole-stage .mole-label[data-art=circuit] .mole-answer-art,
+#game[data-mole-view=phone] .mole-stage .mole-label[data-art=circuit] .mole-answer-art{
+ width:clamp(2.75rem,12vw,4.55rem);
+}
+@media(orientation:landscape) and (max-height:540px){
+ #game[data-mole-view=board] .mole-stage .mole-label[data-art=circuit] .mole-answer-art{
+  width:clamp(2.25rem,10vh,3.25rem);
+ }
+}

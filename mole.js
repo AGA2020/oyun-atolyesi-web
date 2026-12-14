@@ -1,4 +1,4 @@
-import {visualMoleAnswer,visualMoleName} from './mole-visuals.js?v=makine1';
+import {visualMoleAnswer,visualMoleName} from './mole-visuals.js?v=devre1';
 import {shuffle,themes} from './model.js?v=sahne1';
 import {buildMolePool,startPool,stepPool,strikePool,resumePool,MOLE_HOLES,MOLE_WRONG_WAIT,loseLives,poolReview,noteMoleStreak,missedMoleRows} from './mole-round.js?v=tekrar1';
 import {createMoleAudio} from './mole-audio.js?v=pop1';
@@ -48,7 +48,8 @@ function answerLabel(el,text){
  if(!visual)return el('span',text,'mole-label');
  const img=el('img',undefined,'mole-answer-art');
  img.src=visual.src;img.alt=visual.name;img.draggable=false;
- const label=el('span',undefined,'mole-label mole-label-art');label.append(img);return label;
+ const label=el('span',undefined,'mole-label mole-label-art');if(visual.kind)label.dataset.art=visual.kind;
+ label.append(img);return label;
 }
 function metric(el,label,value){
  const m=el('div',undefined,'mole-metric');m.append(el('span',label),el('b',value));return m;

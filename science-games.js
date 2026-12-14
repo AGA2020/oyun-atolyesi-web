@@ -29,7 +29,10 @@ export const scienceUnits={
   unit('elektrik','Elektriğin İletimi ve Direnç',
    topic('iletkenler',scienceGames[6]),
    topic('yalitkanlar',activity('6-yalitkan','Elektrik yalıtkanları','night','Elektrik yalıtkanlarını vur!',
-    ['Cam bardak','Kauçuk silgi','Plastik cetvel','Kuru tahta'],['Bakır tel','Çelik kaşık','Demir çivi','Alüminyum folyo']))),
+    ['Cam bardak','Kauçuk silgi','Plastik cetvel','Kuru tahta'],['Bakır tel','Çelik kaşık','Demir çivi','Alüminyum folyo'])),
+   topic('devreler',activity('6-devre','Ampul hangi devrede yanar? · Görselli','night','Ampulün yanacağı devreleri vur!',
+    ['[görsel:devre-üst-kapalı]','[görsel:devre-sol-kapalı]','[görsel:devre-alt-kapalı]','[görsel:devre-sağ-sağlam]'],
+    ['[görsel:devre-üst-açık]','[görsel:devre-sol-açık]','[görsel:devre-alt-açık]','[görsel:devre-sağ-kopuk]']))),
   unit('yansima','Işığın Yansıması ve Renkler',
    topic('duzgun-yansima',activity('6-yansima','Düzgün yansıma','ocean','Düzgün yansımanın baskın olduğu yüzeyleri vur!',
     ['Düz ayna','Durgun su yüzeyi','Cilalı metal yüzey'],['Mat kâğıt','Pürüzlü taş','Kumaş yüzeyi'])))
