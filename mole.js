@@ -217,9 +217,22 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
    }
    speeds.append(speedButtons);copy.append(speeds);
    const themeGroup=el('fieldset',undefined,'mole-theme-picker');
+   const hero=el('div',undefined,'mole-hero'),heroSymbol=el('span',symbol,'mole-world-symbol');
+   const heroPortrait=portrait(el,'normal',g.theme);
+   hero.setAttribute('aria-hidden','true');
    themeGroup.append(el('legend','Sahne seç'));
    const themeButton=key=>{
-     const b=button(undefined,()=>{if(chooseTheme(key))refresh('mole-theme-'+key)},'mole-theme-choice');
+     const b=button(undefined,()=>{
+       if(!chooseTheme(key))return;
+       box.dataset.world=key;
+       box.style.setProperty('--bg',themes[key][1]);
+       box.style.setProperty('--fg',themes[key][2]);
+       setText(heroSymbol,(worlds[key]??worlds.forest)[1]);
+       heroPortrait.src=new URL(faceFile('normal',key),import.meta.url).href;
+       for(const item of themeGroup.querySelectorAll('.mole-theme-choice'))
+         item.setAttribute('aria-pressed',String(item===b));
+       warmMoleScene(doc,key);
+     },'mole-theme-choice');
      b.id='mole-theme-'+key;b.dataset.theme=key;b.setAttribute('aria-pressed',String(key===g.theme));
      const tile=el('span',undefined,'mole-theme-picture');
      tile.setAttribute('aria-hidden','true');tile.append(portrait(el,'normal',key));b.append(tile);
@@ -245,8 +258,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
    const controls=el('div',undefined,'tools mole-controls');
    controls.append(button('Başla',()=>requestPlay(start),'primary mole-start'),soundControl());
    copy.append(controls);
-   const hero=el('div',undefined,'mole-hero');hero.setAttribute('aria-hidden','true');
-   hero.append(el('span',symbol,'mole-world-symbol'),portrait(el,'normal',g.theme),el('span','✦','mole-spark one'),el('span','✦','mole-spark two'));
+   hero.append(heroSymbol,heroPortrait,el('span','✦','mole-spark one'),el('span','✦','mole-spark two'));
    lobby.append(copy,hero);box.append(lobby);return;
  }
  if(displayPhase==='paused'){

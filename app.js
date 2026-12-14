@@ -2,7 +2,7 @@ import {libraryKey,openLibrary} from './library.js?v=sahne1';
 import {findGames} from './game-search.js?v=1';
 import {types,themes,checkedGame,parseRows,printRows,parseImport,choiceTypes,moleOnlyTheme} from './model.js?v=sahne1';
 import {examples,modeHelp} from './extra-games.js?v=havuz1';
-import {createMole,renderMole,stopMole,pauseMole} from './mole.js?v=tempo1';
+import {createMole,renderMole,stopMole,pauseMole} from './mole.js?v=tema-sabit';
 import {compactBoard,initialMoleView,needsLandscape,enterMoleLandscape,leaveMoleFullscreen,runPendingMolePlay} from './mole-display.js?v=yon2';
 import {buildMolePool} from './mole-round.js?v=rapor1';
 import {blankMoleLists,readMoleLists,moleRowsFromLists} from './mole-editor.js?v=liste1';
@@ -382,8 +382,8 @@ function render(){
  }});
  if(run.match)return renderMatch(g,run.match,box,ui);
  if(run.mole)return renderMole(g,run.mole,box,{...ui,requestPlay:requestMolePlay,chooseTheme:theme=>{
-   if(run.mole.phase!=='ready'||g.theme===theme||!Object.hasOwn(themes,theme))return false;
-   run.g={...g,theme};return true;
+   if(run.mole.phase!=='ready'||run.g.theme===theme||!Object.hasOwn(themes,theme))return false;
+   run.g={...run.g,theme};return true;
  }});
 }
 load(games[0]);
