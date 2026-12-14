@@ -100,7 +100,7 @@ export function strikePool(state,target,now){
  record(round,target.correct?'right':'wrong',target);
  if(target.correct){state.score+=points;state.feedback=bonus?'Hız bonusu! +2 puan':'Doğru! +1 puan';}
  else if(penalty){
-   state.wrong++;state.feedback='Yanlış! Yeni köstebekleri bekle.';
+   state.wrong++;state.feedback='Yanlış!';
    round.penaltyUntil=now+MOLE_WRONG_WAIT;round.penaltyHole=target.hole;round.waveLeft=0;
    // Targets interrupted by someone else's wrong hit are not misses or consumed entries.
    const interrupted=[];

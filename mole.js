@@ -1,14 +1,14 @@
 import {shuffle,themes} from './model.js?v=sahne1';
-import {buildMolePool,startPool,stepPool,strikePool,resumePool,MOLE_HOLES,MOLE_WRONG_WAIT,loseLives,poolReview} from './mole-round.js?v=rapor1';
+import {buildMolePool,startPool,stepPool,strikePool,resumePool,MOLE_HOLES,MOLE_WRONG_WAIT,loseLives,poolReview} from './mole-round.js?v=sade1';
 import {createMoleAudio} from './mole-audio.js?v=ses2';
 
 const audio=createMoleAudio();
 
 const holes=MOLE_HOLES, hitPause=470;
 export const molePaces={
- calm:{label:'Rahat',correct:3100,decoy:1850,rise:430,duck:235,hint:'Daha uzun düşünme süresi.'},
- normal:{label:'Normal',correct:2200,decoy:1350,rise:360,duck:210,hint:'Dengeli tempo.'},
- quick:{label:'Hızlı',correct:1500,decoy:850,rise:270,duck:145,hint:'Daha kısa hedef süresi.'}
+ calm:{label:'Rahat',correct:3100,decoy:1850,rise:430,duck:235},
+ normal:{label:'Normal',correct:2200,decoy:1350,rise:360,duck:210},
+ quick:{label:'Hızlı',correct:1500,decoy:850,rise:270,duck:145}
 };
 const worlds={
  forest:['Yosunlu Orman','✿'],night:['Ay Bahçesi','☾'],sun:['Güneşli Vadi','☀'],
@@ -138,7 +138,7 @@ export function strikeMole(state,rows,expected,now=Date.now(),random=Math.random
  const correct=hitMole(state,rows,random);
  const penalty=!correct&&!lifeMode;
  if(bonus){state.score++;state.feedback='Hız bonusu! +2 puan';}
- if(penalty)state.feedback='Yanlış! Yeni köstebekleri bekle.';
+ if(penalty)state.feedback='Yanlış!';
  else if(!correct){state.feedback='Yanlış! 1 can gitti.';loseLives(state,1);if(state.phase==='lost')return true;}
  state.impact={hole,correct,oldIndex,text:expected.text,points:bonus?2:1,penalty,at:now,until:now+(penalty?MOLE_WRONG_WAIT:hitPause)};
  state.nextAt=state.impact.until+stay(state);
@@ -157,7 +157,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
  const milliseconds=()=>Math.max(0,st.deadline-(st.pausedAt??Date.now()));
  const seconds=()=>Math.ceil(milliseconds()/1000);
  const penaltyEnd=()=>st.round?.penaltyUntil||(st.impact?.penalty?st.impact.until:0);
- const penaltyText=()=>`Yeni çıkış: ${(Math.max(0,penaltyEnd()-Date.now())/1000).toFixed(1).replace('.',',')} sn`;
+ const penaltyText=()=>`${(Math.max(0,penaltyEnd()-Date.now())/1000).toFixed(1).replace('.',',')} sn`;
  const focus=id=>doc.getElementById(id)?.focus({preventScroll:true});
  const scrollToPlay=()=>{doc.defaultView?.scrollTo(0,0);doc.fullscreenElement?.scrollTo(0,0);};
  const focusTarget=()=>{const target=doc.querySelector('#game .mole-target:is(button)')?.id;focus(target||'mole-status');};
@@ -200,8 +200,8 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
  if(displayPhase==='ready'){
    warmMoleScene(doc,g.theme);
    const lobby=el('div',undefined,'mole-lobby'),copy=el('div',undefined,'mole-copy');
-   copy.append(el('p',symbol+' '+world,'mole-kicker'),el('h2','Köstebek Vurmaca','mole-display'),
-     el('p',st.pool?'Hedefe uyan köstebekleri yakala. Diğerlerini bırak.':'Doğru cevabı taşıyan köstebeği yakala. Yanlış köstebekler kısa süre sonra saklanır.','mole-lead'));
+   copy.append(el('h2','Köstebek Vurmaca','mole-display'),
+     el('p',st.pool?'Hedefe uyan köstebekleri vur.':'Doğru cevabı vur.','mole-lead'));
    const speeds=el('fieldset',undefined,'mole-speed');
    speeds.append(el('legend','Oyun temposu'));
    const speedButtons=el('div',undefined,'mole-speed-options');
@@ -209,7 +209,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
      const b=button(label,()=>{if(setMolePace(st,key)){redraw();focus('mole-pace-'+key)}});
      b.id='mole-pace-'+key;b.setAttribute('aria-pressed',String(st.pace===key));speedButtons.append(b);
    }
-   speeds.append(speedButtons,el('p',molePaces[st.pace].hint,'mole-pace-hint'));copy.append(speeds);
+   speeds.append(speedButtons);copy.append(speeds);
    const themeGroup=el('fieldset',undefined,'mole-theme-picker');
    themeGroup.append(el('legend','Sahne seç'));
    const themeButton=key=>{
@@ -235,14 +235,10 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
    };
    setupGroup('Can','limited',[['unlimited','Sınırsız',false],['three','3 can',true]]);
    setupGroup('Süre','duration',[['45','45 sn',45],['untimed','Süresiz',null]]);
-   copy.append(settings,el('p',st.setup.limited
-     ?'Yanlış vuruş veya kaçan doğru bir can götürür. Hızlı doğru vuruş bonus verir.'
-     :'Yanlış vuruşta yeni köstebekler 5,5 saniye bekler.','mole-setup-note'));
+   copy.append(settings);
    const controls=el('div',undefined,'tools mole-controls');
    controls.append(button('Başla',()=>requestPlay(start),'primary mole-start'),soundControl());
    copy.append(controls);
-   const hints=el('div',undefined,'mole-hints');
-   hints.append(el('span',st.pool?st.pool.entries.length+' köstebek':total+' soru'),el('span','Tek oyunculu'));copy.append(hints);
    const hero=el('div',undefined,'mole-hero');hero.setAttribute('aria-hidden','true');
    hero.append(el('span',symbol,'mole-world-symbol'),portrait(el,'normal',g.theme),el('span','✦','mole-spark one'),el('span','✦','mole-spark two'));
    lobby.append(copy,hero);box.append(lobby);return;
@@ -408,7 +404,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
    const wrong=/^(Yanlış|Doğru köstebek kaçtı)/.test(st.feedback);
    feedback.classList.toggle('is-wrong',wrong);
    feedback.classList.toggle('is-correct',!!st.feedback&&!wrong);
-   setText(feedback,st.feedback||'Yalnız doğru cevaba dokun.');
+   setText(feedback,st.feedback);
    for(let i=0;i<holes;i++)paintHole(i);
    if(penaltyEnd()){
      if(!st.penaltyClock){

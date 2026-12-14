@@ -706,3 +706,6 @@ body[data-playing=mole]:has(#game[data-mole-view=board]) main{max-width:106rem}
  .mole-theme-more{grid-template-columns:repeat(2,minmax(0,1fr))}
  .mole-theme-more .mole-theme-choice{grid-template-rows:auto auto}
 }
+
+/* The empty live region keeps the controls steady, without a blank chip. */
+.mole-feedback:empty{visibility:hidden}
