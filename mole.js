@@ -1,4 +1,5 @@
 import {shuffle,themes} from './model.js?v=sahne1';
+import {buildMolePool,startPool,stepPool,strikePool,resumePool} from './mole-round.js?v=havuz1';
 import {createMoleAudio} from './mole-audio.js?v=ses1';
 
 const audio=createMoleAudio();
@@ -24,8 +25,8 @@ function portrait(el,face='normal',world){
 function metric(el,label,value){
  const m=el('div',undefined,'mole-metric');m.append(el('span',label),el('b',value));return m;
 }
-export function createMole(){
- return {index:0,score:0,wrong:0,phase:'ready',pace:'normal',pausedAt:null,deadline:null,nextAt:0,queue:[],current:null,hole:-1,feedback:'',timer:null,clock:null,impact:null};
+export function createMole(rows=[]){
+ return {pool:buildMolePool(rows),round:null,missed:0,index:0,score:0,wrong:0,phase:'ready',pace:'normal',pausedAt:null,deadline:null,nextAt:0,queue:[],current:null,hole:-1,feedback:'',timer:null,clock:null,impact:null};
 }
 export function stopMole(state){
  if(state?.timer!=null){clearInterval(state.timer);state.timer=null}
@@ -49,7 +50,8 @@ const overdue=(state,now)=>state.deadline!==null&&now>=state.deadline;
 export function startMole(state,rows,duration,now=Date.now(),random=Math.random){
  if(state.phase!=='ready')return false;
  state.phase='play';state.deadline=duration?now+duration*1000:null;
- nextMole(state,rows[0],random);state.nextAt=now+stay(state);
+ if(state.pool)startPool(state,molePaces[state.pace],now,random);
+ else{nextMole(state,rows[0],random);state.nextAt=now+stay(state);}
  return true;
 }
 export function pauseMole(state,now=Date.now()){
@@ -64,11 +66,13 @@ export function resumeMole(state,now=Date.now()){
  if(state.deadline!==null)state.deadline+=delta;
  state.nextAt+=delta;
  if(state.impact)state.impact.until+=delta;
+ if(state.round)resumePool(state.round,delta);
  state.pausedAt=null;state.phase='play';
  return true;
 }
 export function stepMole(state,rows,now=Date.now(),random=Math.random){
  if(state.phase==='paused')return false;
+ if(state.round)return state.phase==='play'&&stepPool(state,molePaces[state.pace],now,random);
  if(state.impact&&now<state.impact.until)return false;
  if(state.impact){
    state.impact=null;
@@ -103,7 +107,7 @@ export function strikeMole(state,rows,expected,now=Date.now(),random=Math.random
  return true;
 }
 export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme}){
- const total=g.rows.length,doc=box.ownerDocument;
+ const total=st.pool?.correct??g.rows.length,doc=box.ownerDocument;
  const [world,symbol]=worlds[g.theme]??worlds.forest;
  const displayPhase=st.phase==='paused'?'paused':st.impact?'play':st.phase;
  box.classList.add('mole-stage');
@@ -111,11 +115,13 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme}){
  box.dataset.phase=displayPhase;
  const seconds=()=>Math.max(0,Math.ceil((st.deadline-(st.pausedAt??Date.now()))/1000));
  const focus=id=>doc.getElementById(id)?.focus({preventScroll:true});
+ const focusTarget=()=>{const target=doc.querySelector('#game .mole-target:is(button)')?.id;focus(target||'mole-status');};
  const refresh=preferred=>{
    const old=preferred??doc.activeElement?.id;
    redraw();
    if(doc.getElementById('mole-result'))focus('mole-result');
-   else if(old==='mole-target'||old==='mole-status')focus(st.impact?'mole-status':'mole-target');
+   else if(st.round&&old?.startsWith('mole-target')){if(doc.getElementById(old))focus(old);else focusTarget();}
+   else if(!st.round&&(old==='mole-target'||old==='mole-status'))focus(st.impact?'mole-status':'mole-target');
    else if(old)focus(old);
  };
  const soundControl=()=>{
@@ -142,12 +148,12 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme}){
  };
  const start=duration=>{
    if(!startMole(st,g.rows,duration))return;
-   audio.play('start');arm();redraw();focus('mole-target');
+   audio.play('start');arm();redraw();if(st.round)focusTarget();else focus('mole-target');
  };
  if(displayPhase==='ready'){
    const lobby=el('div',undefined,'mole-lobby'),copy=el('div',undefined,'mole-copy');
    copy.append(el('p',symbol+' '+world,'mole-kicker'),el('h2','Köstebek Vurmaca','mole-display'),
-     el('p','Doğru cevabı taşıyan köstebeği yakala. Yanlış köstebekler kısa süre sonra saklanır.','mole-lead'));
+     el('p',st.pool?'Hedefe uyan köstebekleri yakala. Diğerlerini bırak.':'Doğru cevabı taşıyan köstebeği yakala. Yanlış köstebekler kısa süre sonra saklanır.','mole-lead'));
    const speeds=el('fieldset',undefined,'mole-speed');
    speeds.append(el('legend','Oyun temposu'));
    const speedButtons=el('div',undefined,'mole-speed-options');
@@ -172,7 +178,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme}){
    const controls=el('div',undefined,'tools mole-controls');
    controls.append(button('Süresiz başla',()=>start(null),'primary'),button('45 saniyelik tur',()=>start(45)),soundControl());
    copy.append(controls);const hints=el('div',undefined,'mole-hints');
-   hints.append(el('span',total+' soru'),el('span','Tek oyunculu'));copy.append(hints);
+   hints.append(el('span',st.pool?st.pool.entries.length+' köstebek':total+' soru'),el('span','Tek oyunculu'));copy.append(hints);
    const hero=el('div',undefined,'mole-hero');hero.setAttribute('aria-hidden','true');
    hero.append(el('span',symbol,'mole-world-symbol'),portrait(el,'normal',g.theme),el('span','✦','mole-spark one'),el('span','✦','mole-spark two'));
    lobby.append(copy,hero);box.append(lobby);return;
@@ -180,7 +186,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme}){
  if(displayPhase==='paused'){
    const panel=el('div',undefined,'mole-finish mole-paused'), heading=el('h3','Oyun duraklatıldı');
    const meta=st.deadline===null?molePaces[st.pace].label+' tempo':'Kalan süre: '+seconds()+' sn';
-   const go=button('Devam et',()=>{if(resumeMole(st)){arm();redraw();focus(st.impact?'mole-status':'mole-target')}},'primary');go.id='mole-resume';
+   const go=button('Devam et',()=>{if(resumeMole(st)){arm();redraw();if(st.round)focusTarget();else focus(st.impact?'mole-status':'mole-target')}},'primary');go.id='mole-resume';
    panel.append(portrait(el,'normal',g.theme),heading,el('p',meta),go,soundControl());box.append(panel);return;
  }
  if(displayPhase==='done'||displayPhase==='time'){
@@ -188,44 +194,54 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme}){
    const heading=el('h3',st.phase==='time'?'Süre doldu':`Sonuç: ${st.score} / ${total}`);
    heading.id='mole-result';heading.tabIndex=-1;
    const end=el('div',undefined,'mole-finish');
-   end.append(portrait(el,'normal',g.theme),el('p',symbol+' '+world,'mole-kicker'),heading,el('p',`Doğru: ${st.score} / ${total} · Yanlış dokunuş: ${st.wrong}`),button('Yeniden oyna',restart,'primary'),soundControl());
+   end.append(portrait(el,'normal',g.theme),el('p',symbol+' '+world,'mole-kicker'),heading,el('p',`Doğru: ${st.score} / ${total} · Yanlış dokunuş: ${st.wrong}${st.pool?' · Kaçan doğru: '+st.missed:''}`),button('Yeniden oyna',restart,'primary'),soundControl());
    box.append(end);return;
  }
  const visibleIndex=st.impact?.oldIndex??st.index;
  const top=el('div',undefined,'mole-game-top');
  top.append(el('p',symbol+' '+world,'mole-kicker'));
  const meta=el('div',undefined,'mole-meta');
- meta.append(metric(el,'Soru',`${visibleIndex+1} / ${total}`),metric(el,'Doğru',String(st.score)));
+ if(!st.pool)meta.append(metric(el,'Soru',`${visibleIndex+1} / ${total}`));
+ meta.append(metric(el,st.pool?'Puan':'Doğru',String(st.score)));
  st.clock=st.deadline===null?null:el('span',`Kalan: ${seconds()} sn`,'mole-clock');
  if(st.clock)meta.append(st.clock);
  top.append(meta);box.append(top);
  const q=el('div',undefined,'mole-question');
- q.append(el('span','DOĞRU KÖSTEBEĞİ BUL'),el('h3',g.rows[visibleIndex][0]));
+ q.append(el('span',st.pool?'HEDEF':'DOĞRU KÖSTEBEĞİ BUL'),el('h3',st.pool?.goal??g.rows[visibleIndex][0]));
  box.append(q);
  const fieldWrap=el('div',undefined,'mole-arena');
  fieldWrap.append(el('i',undefined,'mole-deco left'),el('i',undefined,'mole-deco right'));
  const field=el('div',undefined,'mole-field');field.setAttribute('aria-label','Köstebek bahçesi');
  for(let i=0;i<holes;i++){
    const hole=el('div',undefined,'mole-hole');
-   if(st.impact?.hole===i){
+   const hit=st.round?st.round.reactions.get(i):(st.impact?.hole===i?st.impact:null);
+   const expected=st.round?st.round.active.get(i):(!st.impact&&i===st.hole?st.current:null);
+   if(hit){
      const impact=el('span',undefined,'mole-target mole-reaction');
-     impact.dataset.hit=st.impact.correct?'good':'bad';impact.setAttribute('aria-hidden','true');
-     impact.append(portrait(el,st.impact.correct?'bonk':'startled',g.theme),el('span',st.impact.text,'mole-label'));
+     impact.dataset.hit=hit.correct?'good':'bad';impact.setAttribute('aria-hidden','true');
+     impact.append(portrait(el,hit.correct?'bonk':'startled',g.theme),el('span',hit.text,'mole-label'));
      hole.append(impact);
-   }else if(!st.impact&&i===st.hole){
-     const expected=st.current;
+   }else if(expected){
      const strike=()=>{
+       if(st.round){
+         const correct=strikePool(st,expected,Date.now());
+         if(correct===null)return;
+         audio.play(correct?'good':'bad');
+         refresh('mole-target-'+i);return;
+       }
        if(!strikeMole(st,g.rows,expected))return;
        if(st.impact)audio.play(st.impact.correct?'good':'bad');
        else beforeRedraw();
        refresh('mole-target');
      };
-     const b=button(undefined,strike,'mole-target');b.id='mole-target';
+     const b=button(undefined,strike,'mole-target');b.id=st.round?'mole-target-'+i:'mole-target';
      const riser=el('span',undefined,'mole-riser'), pace=molePaces[st.pace];
-     const remaining=Math.max(0,st.nextAt-Date.now());
+     const until=st.round?expected.until:st.nextAt;
+     const duration=st.round?expected.until-expected.from:stay(st);
+     const remaining=Math.max(0,until-Date.now());
      riser.style.setProperty('--mole-rise-time',pace.rise+'ms');
      riser.style.setProperty('--mole-duck-time',pace.duck+'ms');
-     riser.style.setProperty('--mole-visible-age',Math.max(0,stay(st)-remaining)+'ms');
+     riser.style.setProperty('--mole-visible-age',Math.max(0,duration-remaining)+'ms');
      riser.style.setProperty('--mole-visible-left',remaining+'ms');
      riser.append(portrait(el,'normal',g.theme),el('span',expected.text,'mole-label'));b.append(riser);
      b.addEventListener('pointerdown',e=>{
@@ -237,11 +253,11 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme}){
    field.append(hole);
  }
  fieldWrap.append(field);box.append(fieldWrap);
- const kind=st.feedback.startsWith('Yanlış')?' is-wrong':st.feedback?' is-correct':'';
+ const kind=/^(Yanlış|Doğru köstebek kaçtı)/.test(st.feedback)?' is-wrong':st.feedback?' is-correct':'';
  const feedback=el('p',st.feedback||'Yalnız doğru cevaba dokun.','mole-feedback'+kind);
  feedback.id='mole-status';feedback.tabIndex=-1;feedback.setAttribute('role','status');
  const footer=el('div',undefined,'mole-footer');footer.append(feedback);
- if(st.deadline===null){
+ if(!st.pool&&st.deadline===null){
    const skip=button('Sonraki köstebek',()=>{
      if(st.impact)return;
      nextMole(st,g.rows[st.index]);st.nextAt=Date.now()+stay(st);

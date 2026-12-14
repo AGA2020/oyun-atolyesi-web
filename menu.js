@@ -1,5 +1,5 @@
 import {types,checkedGame,moleOnlyTheme} from './model.js?v=sahne1';
-import {examples} from './extra-games.js?v=puzzles1';
+import {examples} from './extra-games.js?v=havuz1';
 export const menuGames=[
  ['mole','✦','#f9d969','#713b61'],
  ['quiz','?','#f1d7fa','#5642a7'],

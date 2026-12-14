@@ -21,3 +21,9 @@ Kayıtlı oyunlarda **Paylaş**, düzenleyicide **Diğer → Bağlantıyla payla
 
 - **Uzay / Ay Üssü** ve **Yılbaşı / Kış Şenliği** iki ayrı sahnedir. Köstebek Vurmaca’yı açıp başlangıç ekranındaki **Sahne seç** kartlarından göz atılabilir. Başka bir tema seçmek kayıtlı oyunun varsayılanını değiştirmez; kalıcı seçim düzenleyicide yapılır.
 - Yeni temalar sayacı, tempo ayarlarını, puanlamayı ve dokunma alanını değiştirmez. Tema oyunla kaydedilir ve paylaşım bağlantısında korunur.
+
+## Tek hedefli Köstebek turu
+
+Bir turda tek yönerge gösterilir; doğru ve yanlış köstebekler ortak havuzdan seçilir. Aynı anda en fazla üç köstebek çıkabilir. Doğru hedef bir puan, yanlış hedef sıfır puandır. Süresiz tur havuz bitince, 45 saniyelik tur süre dolunca veya havuz bitince sona erer.
+
+Düzenleyicide her satıra aynı hedefi yaz: örneğin `Meyveleri vur! | Elma | Havuç` ve `Meyveleri vur! | Armut | Soğan`. Farklı sorularla yazılmış eski oyunlar kayıt değiştirilmeden eski düzeninde çalışır.

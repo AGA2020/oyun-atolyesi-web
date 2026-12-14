@@ -1,15 +1,16 @@
 import {libraryKey,openLibrary} from './library.js?v=sahne1';
 import {findGames} from './game-search.js?v=1';
 import {types,themes,checkedGame,parseRows,printRows,parseImport,choiceTypes,moleOnlyTheme} from './model.js?v=sahne1';
-import {examples,modeHelp} from './extra-games.js?v=compact1';
-import {createMole,renderMole,stopMole,pauseMole} from './mole.js?v=lobi1';
+import {examples,modeHelp} from './extra-games.js?v=havuz1';
+import {createMole,renderMole,stopMole,pauseMole} from './mole.js?v=havuz1';
+import {buildMolePool} from './mole-round.js?v=havuz1';
 import {createMatch,renderMatch} from './match.js?v=match1';
 import {createQuiz,createTruth,retryMissed,renderQuiz} from './quiz.js?v=retry1';
 import {createDeck,renderDeck} from './deck.js?v=cards1';
 import {createWheel,renderWheel,stopWheel} from './wheel.js?v=wheel1';
 import {createBoxes,renderBoxes} from './box.js?v=box1';
 import {createOrder,createSort,renderOrder,renderSort,retrySort} from './puzzles.js?v=oynanis1';
-import {renderMenu} from './menu.js?v=lobi1';
+import {renderMenu} from './menu.js?v=havuz1';
 import {createGameLink,readGameLink,hasGameLink} from './share.js?v=sahne1';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
@@ -108,7 +109,13 @@ $('sample').onclick=()=>{
  if(!$('title').value.trim())$('title').value=types[type]+' örneği';
  status('Örnek hazır.');
 };
-function draft(){return checkedGame({title:$('title').value,type,theme,rows:parseRows($('rows').value,type)})}
+function draft(){
+ const g=checkedGame({title:$('title').value,type,theme,rows:parseRows($('rows').value,type)});
+ const legacy=original?.type==='mole'&&!buildMolePool(original.rows);
+ if(g.type==='mole'&&!legacy&&!buildMolePool(g.rows))
+   throw Error('Her satırda aynı hedefi yaz. Bir köstebek hem doğru hem yanlış olamaz.');
+ return g;
+}
 async function editAction(fn){$('editError').textContent='';try{await fn()}catch(e){$('editError').textContent=e.message}}
 $('editor').onsubmit=e=>{e.preventDefault();if(writing)return;editAction(async()=>{
  const before=fingerprint(),base=original,view=document.body.dataset.view;
@@ -249,7 +256,7 @@ $('play').onclick=()=>editAction(()=>start(draft()));
 function start(g,origin='editor',focusId=null,restoreY=window.scrollY){
  stopMole(run?.mole);stopWheel(run?.wheel);
  document.body.dataset.playing=g.type;setView('game');
- run={g,origin,focusId,restoreY,order:g.type==='order'?createOrder(g.rows):null,sort:g.type==='sort'?createSort(g.rows):null,deck:g.type==='flash'?createDeck(g.rows):null,boxes:g.type==='box'?createBoxes(g.rows):null,wheel:g.type==='wheel'?createWheel(g.rows):null,quiz:g.type==='quiz'?createQuiz(g.rows):g.type==='tf'?createTruth(g.rows):null,match:g.type==='match'?createMatch(g.rows):null,mole:g.type==='mole'?createMole():null};
+ run={g,origin,focusId,restoreY,order:g.type==='order'?createOrder(g.rows):null,sort:g.type==='sort'?createSort(g.rows):null,deck:g.type==='flash'?createDeck(g.rows):null,boxes:g.type==='box'?createBoxes(g.rows):null,wheel:g.type==='wheel'?createWheel(g.rows):null,quiz:g.type==='quiz'?createQuiz(g.rows):g.type==='tf'?createTruth(g.rows):null,match:g.type==='match'?createMatch(g.rows):null,mole:g.type==='mole'?createMole(g.rows):null};
  $('editor').hidden=true;$('play').hidden=true;$('game').hidden=false;render();$('runTitle').focus({preventScroll:true});window.scrollTo(0,0);
 }
 function render(){
