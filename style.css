@@ -767,3 +767,16 @@ body[data-playing=mole]:has(#game[data-mole-view=board]) main{max-width:106rem}
  .mole-hit-fx::before,.mole-hammer{display:none}
  .mole-streak-sparks i{animation:none;opacity:1;transform:translate(var(--dx),var(--dy))}
 }
+
+.science-panel{padding:clamp(.75rem,2vw,1.2rem);border:1px solid #c6dcce;border-radius:1rem;background:#f2f9f4}
+.science-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+.science-controls label{margin:.2rem 0 .55rem}
+.science-controls select{display:block;min-height:44px;width:100%;padding:.4rem;border:1px solid #879f90;border-radius:.55rem;font:inherit;color:#163724;background:#fff}
+.science-activity{display:flex;gap:.7rem;align-items:center;justify-content:space-between}
+.science-activity strong{overflow-wrap:anywhere}
+.mole-stage[data-phase=play] .mole-label.mole-label-art{display:grid;place-items:center;min-width:0;padding:0 .23rem;background:#f4f7fc}
+.mole-answer-art{display:block;width:clamp(1.9rem,7vw,3.6rem);max-width:100%;height:auto;pointer-events:none}
+#game[data-mole-view=phone] .mole-answer-art{width:clamp(1.7rem,7vw,2.85rem)}
+@media(orientation:landscape) and (max-height:540px){
+ #game[data-mole-view=board] .mole-answer-art{width:clamp(1.5rem,7vh,2.1rem)}
+}

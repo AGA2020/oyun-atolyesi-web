@@ -1,3 +1,4 @@
+import {visualMoleAnswer,visualMoleName} from './mole-visuals.js?v=fen1';
 import {shuffle,themes} from './model.js?v=sahne1';
 import {buildMolePool,startPool,stepPool,strikePool,resumePool,MOLE_HOLES,MOLE_WRONG_WAIT,loseLives,poolReview,noteMoleStreak} from './mole-round.js?v=seri1';
 import {createMoleAudio} from './mole-audio.js?v=ses2';
@@ -41,6 +42,13 @@ function portrait(el,face='normal',world){
  const img=el('img',undefined,'mole-mascot');
  img.src=new URL(faceFile(face,world),import.meta.url).href;
  img.alt='';img.decoding='async';img.draggable=false;return img;
+}
+function answerLabel(el,text){
+ const visual=visualMoleAnswer(text);
+ if(!visual)return el('span',text,'mole-label');
+ const img=el('img',undefined,'mole-answer-art');
+ img.src=visual.src;img.alt=visual.name;img.draggable=false;
+ const label=el('span',undefined,'mole-label mole-label-art');label.append(img);return label;
 }
 function metric(el,label,value){
  const m=el('div',undefined,'mole-metric');m.append(el('span',label),el('b',value));return m;
@@ -293,7 +301,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
          const group=el('section',undefined,'mole-review-group');group.dataset.kind=kind;
          const list=el('ul',undefined,'mole-review-items');
          for(const [text,count] of items){
-           const item=el('li');item.append(el('span',text));
+           const item=el('li');item.append(el('span',visualMoleName(text)));
            if(count>1)item.append(el('span','×'+count,'mole-review-count'));
            list.append(item);
          }
@@ -355,7 +363,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
      const age=Math.max(0,Date.now()-hit.at);
      impact.style.setProperty('--hit-age',age+'ms');
      impact.dataset.hit=hit.correct?'good':'bad';if(hit.penalty)impact.dataset.penalty='true';impact.setAttribute('aria-hidden','true');
-     impact.append(portrait(el,hit.correct?'bonk':'startled',g.theme),el('span',hit.text,'mole-label'),el('span',hit.correct?'+'+(hit.points??1):'×','mole-hit-badge'));
+     impact.append(portrait(el,hit.correct?'bonk':'startled',g.theme),answerLabel(el,hit.text),el('span',hit.correct?'+'+(hit.points??1):'×','mole-hit-badge'));
      if(scenery){
        if(hit.correct)impact.append(el('span',undefined,g.theme==='winter'?'mole-snow-puff':'mole-lunar-dust'));
      }
@@ -376,7 +384,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
      }
    }else if(retreat){
      const sinking=el('span',undefined,'mole-target mole-retreat');sinking.setAttribute('aria-hidden','true');
-     sinking.append(portrait(el,'normal',g.theme),el('span',retreat.text,'mole-label'));hole.append(sinking);
+     sinking.append(portrait(el,'normal',g.theme),answerLabel(el,retreat.text));hole.append(sinking);
    }else if(expected){
      const strike=()=>{
        if(st.round){
@@ -399,7 +407,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
      riser.style.setProperty('--mole-duck-time',pace.duck+'ms');
      riser.style.setProperty('--mole-visible-age',Math.max(0,duration-remaining)+'ms');
      riser.style.setProperty('--mole-visible-left',remaining+'ms');
-     riser.append(portrait(el,'normal',g.theme),el('span',expected.text,'mole-label'));b.append(riser);
+     riser.append(portrait(el,'normal',g.theme),answerLabel(el,expected.text));b.append(riser);
      b.addEventListener('pointerdown',e=>{
        if(e.pointerType==='mouse'||!e.isPrimary||e.button!==0)return;
        e.preventDefault();strike();

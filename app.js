@@ -1,8 +1,9 @@
+import {scienceGames} from './science-games.js?v=fen1';
 import {libraryKey,openLibrary} from './library.js?v=sahne1';
 import {findGames} from './game-search.js?v=1';
 import {types,themes,checkedGame,parseRows,printRows,parseImport,choiceTypes,moleOnlyTheme} from './model.js?v=sahne1';
 import {examples,modeHelp} from './extra-games.js?v=havuz1';
-import {createMole,renderMole,stopMole,pauseMole} from './mole.js?v=tema-sabit';
+import {createMole,renderMole,stopMole,pauseMole} from './mole.js?v=fen1';
 import {compactBoard,initialMoleView,needsLandscape,enterMoleLandscape,leaveMoleFullscreen,runPendingMolePlay} from './mole-display.js?v=yon2';
 import {buildMolePool} from './mole-round.js?v=rapor1';
 import {blankMoleLists,readMoleLists,moleRowsFromLists} from './mole-editor.js?v=liste1';
@@ -138,6 +139,14 @@ function showEditor(){
 }
 $('navHome').onclick=()=>showHome('menuTitle');
 $('navEditor').onclick=showEditor;
+function refreshScienceChoice(){
+ const game=scienceGames[$('scienceGrade').value];
+ $('scienceGameTitle').textContent=game.title;
+ $('sciencePlay').setAttribute('aria-label',game.title+' oyna');
+}
+$('scienceGrade').onchange=refreshScienceChoice;
+$('sciencePlay').onclick=()=>start(scienceGames[$('scienceGrade').value],'home','sciencePlay');
+refreshScienceChoice();
 $('menuImport').onclick=()=>{showEditor();$('import').click()};
 document.querySelector('.brand').addEventListener('click',e=>{if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();showHome('menuTitle')});
 function edit(){leaveMoleFullscreen(run,$('game'));delete $('game').dataset.moleView;stopMole(run?.mole);stopWheel(run?.wheel);run=null;delete document.body.dataset.playing;setView('editor');$('game').hidden=true;$('editor').hidden=false;$('play').hidden=false}

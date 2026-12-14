@@ -285,3 +285,20 @@ test('eski soru sırası da doğru seriyi gösterir, 3 can bonusu olduğu gibi k
   now=state.impact.until+5;stepMole(state,questions,now,()=>.99);
  }
 });
+
+test('Fen sınıf seçimi dört geçerli ve birbirinden farklı Köstebek oyunu açar',async()=>{
+ const {scienceGames}=await import('../science-games.js');
+ const {checkedGame}=await import('../model.js');
+ const {visualMoleAnswer}=await import('../mole-visuals.js');
+ assert.deepEqual(Object.keys(scienceGames),['5','6','7','8']);
+ for(const game of Object.values(scienceGames)){
+   assert.equal(checkedGame(game).title,game.title);
+   assert.ok(buildMolePool(game.rows));
+ }
+ const visual=buildMolePool(scienceGames[5].rows).entries.map(e=>visualMoleAnswer(e.text));
+ assert.equal(visual.length,6);assert.equal(new Set(visual.map(x=>x.src)).size,6);
+ assert.ok(visual.every(x=>x.src.startsWith('data:image/svg+xml,')));
+ assert.equal(visualMoleAnswer('Elma'),null);
+ assert.equal(visualMoleAnswer('[görsel:https://example.org/x]'),null);
+ assert.equal(visualMoleAnswer('[görsel:Ay]').name,'Ay');
+});

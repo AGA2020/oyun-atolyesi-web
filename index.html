@@ -1,9 +1,17 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Oyun Atölyesi</title><meta name="description" content="Türkçe ücretsiz etkinlik ve oyun editörü"><link rel="stylesheet" href="style.css?v=seri1"><link rel="stylesheet" href="quiz.css?v=retry1"><link rel="stylesheet" href="wheel.css?v=wheel1"><link rel="stylesheet" href="box.css?v=box1"><link rel="stylesheet" href="study.css?v=cards1"><link rel="stylesheet" href="puzzles.css?v=oynanis1"><link rel="stylesheet" href="menu.css?v=lobi1"><link rel="preload" as="image" href="mole-bonk.svg"><link rel="preload" as="image" href="mole-startled.svg"></head><body>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Oyun Atölyesi</title><meta name="description" content="Türkçe ücretsiz etkinlik ve oyun editörü"><link rel="stylesheet" href="style.css?v=fen1"><link rel="stylesheet" href="quiz.css?v=retry1"><link rel="stylesheet" href="wheel.css?v=wheel1"><link rel="stylesheet" href="box.css?v=box1"><link rel="stylesheet" href="study.css?v=cards1"><link rel="stylesheet" href="puzzles.css?v=oynanis1"><link rel="stylesheet" href="menu.css?v=lobi1"><link rel="preload" as="image" href="mole-bonk.svg"><link rel="preload" as="image" href="mole-startled.svg"></head><body>
 <header><a class="brand" href="./"><span class="logo" aria-hidden="true">✦</span> Oyun Atölyesi</a><nav class="app-nav" aria-label="Gezinme"><button id="navHome" type="button" hidden>Oyunlar</button><button id="navEditor" type="button">Düzenleyici</button></nav></header>
 <main>
 <section id="home" aria-labelledby="menuTitle" hidden>
  <div class="menu-hero"><h1 id="menuTitle" tabindex="-1">Hemen oyna</h1><div class="menu-orbit" aria-hidden="true"><span>✦</span><span>?</span><span>✓</span></div></div>
  <section id="sharedGame" class="shared-game" aria-labelledby="sharedTitle" hidden><div><p class="shared-kicker">PAYLAŞILAN OYUN</p><h2 id="sharedTitle" tabindex="-1"></h2><p id="sharedInfo" class="muted"></p></div><div class="share-actions"><button id="sharedPlay" class="primary" type="button">Paylaşılan oyunu oyna</button><button id="sharedDismiss" type="button">Kapat</button></div></section>
+ <section class="menu-section science-panel" aria-labelledby="scienceTitle">
+   <div class="menu-section-head"><h2 id="scienceTitle">Ortaokul etkinlikleri</h2></div>
+   <div class="science-controls">
+     <label for="scienceSubject">Ders<select id="scienceSubject"><option value="fen">Fen Bilimleri</option></select></label>
+     <label for="scienceGrade">Sınıf<select id="scienceGrade"><option value="5">5. sınıf</option><option value="6">6. sınıf</option><option value="7">7. sınıf</option><option value="8">8. sınıf</option></select></label>
+   </div>
+   <div class="science-activity"><strong id="scienceGameTitle" aria-live="polite"></strong><button id="sciencePlay" class="primary" type="button">Oyna</button></div>
+ </section>
  <section class="menu-section menu-examples" aria-labelledby="menuTitle"><div class="menu-section-head"><a class="menu-jump" href="#menuLibrary">Oyunlarım ↓</a></div><div id="menuGames" class="menu-grid"></div></section>
  <section class="menu-section" aria-labelledby="menuLibrary"><div class="menu-section-head"><h2 id="menuLibrary" tabindex="-1">Oyunlarım</h2><button id="menuImport" class="menu-import" type="button">İçe aktar</button></div><div class="library-filters"><label class="library-search-field" for="menuGameSearch"><span>Oyun ara</span><input id="menuGameSearch" type="search" maxlength="100" placeholder="Ada göre ara" autocomplete="off"></label><label for="menuGameType"><span>Oyun türü</span><select id="menuGameType"><option value="">Tüm türler</option></select></label><button id="menuGameClear" type="button" class="library-filter-clear" hidden>Temizle</button></div><p id="menuGameCount" class="library-filter-count" role="status" aria-atomic="true"></p><div id="menuSaved" class="menu-saved"></div></section>
 </section>
@@ -17,6 +25,7 @@
  <div id="moleLists" class="mole-editor-lists" hidden>
    <label for="moleGoal">Hedef</label><input id="moleGoal" maxlength="500" placeholder="Örn. Meyveleri vur!" disabled>
    <p class="muted small" id="moleListHelp">Her satıra bir köstebek yaz. İki liste aynı uzunlukta olmak zorunda değil.</p>
+   <details class="editor-format"><summary>Görselli cevaplar</summary><p class="small muted">Bir satıra <code>[görsel:ay]</code> yazarsan adı yerine çizimi görünür. Hazır görseller: Güneş, Dünya, Ay, Mars, Satürn, Jüpiter.</p></details>
    <div class="mole-editor-pairs">
      <div><label for="moleCorrect">Doğru köstebekler</label><textarea id="moleCorrect" rows="5" aria-describedby="moleListHelp" placeholder="Elma&#10;Armut&#10;Kiraz" disabled></textarea></div>
      <div><label for="moleIncorrect">Yanlış köstebekler</label><textarea id="moleIncorrect" rows="5" aria-describedby="moleListHelp" placeholder="Havuç&#10;Patates&#10;Soğan" disabled></textarea></div>
@@ -40,4 +49,4 @@
 <label for="shareLink">Paylaşılabilir bağlantı</label><input id="shareLink" type="url" readonly><p id="shareStatus" class="small" role="status"></p>
 <div class="tools"><button id="copyShareLink" class="primary" type="button" disabled>Bağlantıyı kopyala</button></div>
 </form></dialog>
-<script type="module" src="app.js?v=tema-sabit"></script></body></html>
+<script type="module" src="app.js?v=fen1"></script></body></html>

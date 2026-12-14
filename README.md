@@ -41,3 +41,9 @@ Ay Üssü sahnesinde delikler kaya krateri, cevap levhaları uzay göstergesi ol
 Köstebek’in süre, can, dalga, yanlış vuruş ve yatay görünüm kontrolleri: `node --test tests/mole.test.mjs`.
 
 Köstebek’in tek hedefli turlarında sonuç ekranı puanı, doğru vuruşu, yanlış vuruşu ve kaçan doğru hedefleri ayrı gösterir. Yanlış vurulan veya kaçan öğeler tur sonunda incelenebilir; bu döküm tarayıcıda turla birlikte tutulur, kaydedilmez veya gönderilmez.
+
+## Ortaokul Fen Bilimleri
+
+Ana sayfadan Fen Bilimleri ve 5–8. sınıf seçenekleriyle birer örnek Köstebek turu oynanabilir. Bunlar tam müfredat kapsaması değil, başlangıç etkinlikleridir. Öğretmenler kendi oyunlarını düzenleyicide oluşturmaya devam edebilir.
+
+Köstebek cevap listesinde `[görsel:ay]` gibi bir satır, oyun sırasında ad yerine yerel bir çizim gösterir. Görselin adı ekran okuyucuya ve tur sonu incelemesine açıktır. İlk çizim seti: Güneş, Dünya, Ay, Mars, Satürn, Jüpiter. Normal metinler, eski oyunlar ve paylaşım biçimi değişmez.
