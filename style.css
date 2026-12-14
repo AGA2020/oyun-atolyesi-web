@@ -487,7 +487,7 @@ body[data-playing=mole]:has(#game[data-mole-view=board]) main{max-width:106rem}
 #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-arena{
  flex:1;display:grid;align-items:center;
 }
-#game[data-mole-view=board] .mole-field{width:100%;max-width:79rem}
+#game[data-mole-view=board] .mole-field{width:100%;max-width:79rem;--board-hole-base:clamp(5.7rem,15vh,8.6rem)}
 #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-hole .mole-target .mole-mascot{width:clamp(2.75rem,11vh,7.9rem)}
 #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-label{font-size:clamp(.86rem,2.4vw,1.7rem)}
 #game[data-mole-view=board] .mole-footer{width:100%;max-width:79rem}
@@ -507,7 +507,7 @@ body[data-playing=mole]:has(#game[data-mole-view=board]) main{max-width:106rem}
  #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-question{margin:.11rem auto;padding:.13rem .48rem}
  #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-question h3{font-size:clamp(1rem,5vh,1.75rem);margin:.07rem 0}
  #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-field{padding:.1rem 0}
- #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-hole{min-height:clamp(2.85rem,16svh,4.5rem)}
+ #game[data-mole-view=board] .mole-field{--board-hole-base:clamp(2.85rem,16svh,4.5rem)}
  #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-hole .mole-target{padding-bottom:.34rem}
  #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-hole .mole-target .mole-mascot{width:clamp(1.9rem,11vh,3.9rem)}
  #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-label{padding:.1rem .35rem;font-size:clamp(.79rem,3.5vh,1.1rem);margin-top:-.25rem}
@@ -645,9 +645,7 @@ body[data-playing=mole]:has(#game[data-mole-view=board]) main{max-width:106rem}
  #game[data-mole-view=board] .mole-stage[data-phase=play] :is(.mole-field,.mole-footer){
    max-width:var(--mole-board-width);
  }
- #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-hole{
-   min-height:clamp(8rem,16.5svh,13.5rem);
- }
+ #game[data-mole-view=board] .mole-field{--board-hole-base:clamp(8rem,16.5svh,13.5rem)}
  #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-hole .mole-target .mole-mascot{
    width:clamp(5.1rem,13.5svh,9.1rem);
  }
@@ -669,9 +667,7 @@ body[data-playing=mole]:has(#game[data-mole-view=board]) main{max-width:106rem}
  #game[data-mole-view=board] .mole-stage[data-phase=play]{
    min-height:calc(100svh - 4.85rem);
  }
- #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-hole{
-   min-height:clamp(5.4rem,14svh,7.3rem);
- }
+ #game[data-mole-view=board] .mole-field{--board-hole-base:clamp(5.4rem,14svh,7.3rem)}
 }
 
 .mole-stage[data-world=night],
@@ -846,8 +842,8 @@ body[data-playing=mole]:has(.mole-stage[data-phase=intro]) header{display:none}
  --board-face-size:clamp(2.7rem,8svh,5.4rem);
  --board-row-min:calc(var(--board-face-size) + 3.3 * var(--board-answer-size) + .85rem);
 }
-#game[data-mole-view=board] .mole-stage[data-phase=play] .mole-field[data-answer-layout=text] .mole-hole{
- min-height:var(--board-row-min);
+#game[data-mole-view=board] .mole-stage[data-phase=play] .mole-hole{
+ min-height:var(--board-row-min,var(--board-hole-base));
 }
 #game[data-mole-view=board] .mole-stage[data-phase=play] .mole-field[data-answer-layout=text] .mole-hole .mole-target{
  padding:.05rem .24rem .28rem;
@@ -875,3 +871,26 @@ body[data-playing=mole]:has(.mole-stage[data-phase=intro]) header{display:none}
   padding:.08rem .3rem;
  }
 }
+
+
+/* A target, its long label or a reaction can stretch a row. The artwork must
+   still use the board's base hole size; SVGs otherwise grow with row height. */
+#game[data-mole-view=board] .mole-stage[data-phase=play] .mole-hole::before{
+ height:calc(.37 * var(--board-hole-base));
+ bottom:calc(.05 * var(--board-hole-base));
+}
+#game[data-mole-view=board] .mole-stage[data-phase=play] .mole-hole::after{
+ height:calc(.13 * var(--board-hole-base));
+ bottom:calc(.045 * var(--board-hole-base));
+}
+#game[data-mole-view=board] .mole-stage:is([data-world=space],[data-world=winter])[data-phase=play] .mole-hole::before{
+ height:calc(.48 * var(--board-hole-base));
+ bottom:calc(.01 * var(--board-hole-base));
+}
+#game[data-mole-view=board] .mole-stage:is([data-world=space],[data-world=winter])[data-phase=play] .mole-hole::after{
+ height:calc(.21 * var(--board-hole-base));
+ bottom:calc(.02 * var(--board-hole-base));
+}
+/* Keep the 24 columns the same width even when the page starts scrolling. */
+html:has(body[data-playing=mole] #game[data-mole-view=board]),
+#game[data-mole-view=board]:fullscreen{scrollbar-gutter:stable}
