@@ -319,3 +319,21 @@ test('Fen ünite ve konu seçimleri yalnızca ilgili oyuna gider',async()=>{
  assert.equal(selectScience('6','yansima','yalitkanlar').topic.game.title,'Düzgün yansıma');
  assert.equal(selectScience('8','yansima','duzgun-yansima').topic.game.title,'Basit makineler');
 });
+
+test('isınma vuruşu ve 3–2–1, 45 saniyeyi ya da puanı kullanmaz',async()=>{
+ const {openMolePractice,hitMolePractice,tickMoleCountdown}=await import('../mole.js');
+ const state=createMole(rows);
+ assert.ok(openMolePractice(state));assert.ok(!openMolePractice(state));
+ assert.ok(!startMole(state,rows,45,1000,random,true));
+ assert.ok(hitMolePractice(state));assert.ok(!hitMolePractice(state));
+ assert.equal(state.intro.left,3);
+ assert.ok(!tickMoleCountdown(state,true));assert.equal(state.intro.left,3);
+ for(const n of [2,1,0]){
+   assert.ok(tickMoleCountdown(state));assert.equal(state.intro.left,n);
+   assert.equal(state.deadline,null);assert.equal(state.score,0);assert.equal(state.lives,null);
+ }
+ assert.ok(!tickMoleCountdown(state));
+ assert.ok(startMole(state,rows,45,9000,random,true));
+ assert.equal(state.deadline,54000);assert.equal(state.lives,3);assert.equal(state.score,0);
+ assert.equal(state.intro,null);
+});

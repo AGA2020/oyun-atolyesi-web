@@ -780,3 +780,33 @@ body[data-playing=mole]:has(#game[data-mole-view=board]) main{max-width:106rem}
 @media(orientation:landscape) and (max-height:540px){
  #game[data-mole-view=board] .mole-answer-art{width:clamp(1.5rem,7vh,2.1rem)}
 }
+
+/* The round clock starts after this separate, untimed practice. */
+body[data-playing=mole]:has(.mole-stage[data-phase=intro]) header{display:none}
+.mole-intro{
+ min-height:clamp(17rem,65svh,38rem);display:grid;justify-items:center;align-content:center;
+ gap:.7rem;text-align:center;padding:.65rem;
+}
+.mole-intro .mole-intro-goal{
+ max-width:30ch;margin:0;padding:.34rem .72rem;background:#19233edc;color:#fff;
+ border:1px solid var(--glow);border-radius:.65rem;font-size:clamp(1.15rem,4.4vw,2.15rem)
+}
+.mole-stage .mole-practice-button{
+ display:grid;justify-items:center;gap:.25rem;min-width:min(100%,8rem);padding:.4rem .8rem;
+ background:#16213de6;border:1px solid var(--glow);color:var(--glow);
+}
+.mole-stage .mole-practice-button:hover{background:#2e3b59;color:#fff}
+.mole-practice-button .mole-mascot{width:clamp(4.4rem,16vh,8rem);height:auto}
+.mole-intro-hit{width:clamp(4.4rem,16vh,8rem);height:auto;animation:mole-practice-pop .42s ease-out both}
+.mole-intro-number{
+ display:grid;place-items:center;min-width:1.65em;margin:0;color:var(--glow);
+ font-size:clamp(3rem,12vw,6rem);font-weight:900;line-height:1.05;
+ text-shadow:0 .06em #151c38,0 0 .32em #17214d
+}
+@keyframes mole-practice-pop{0%{transform:scale(1.14,.8)}65%{transform:scale(.96,1.08)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.mole-intro-hit{animation:none}}
+@media(orientation:landscape) and (max-height:540px){
+ .mole-intro{min-height:calc(100svh - 4.8rem);gap:.25rem}
+ .mole-intro-number{font-size:clamp(2.25rem,14vh,4.5rem)}
+ .mole-practice-button .mole-mascot,.mole-intro-hit{width:clamp(3rem,17vh,5.3rem)}
+}

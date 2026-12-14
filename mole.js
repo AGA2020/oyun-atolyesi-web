@@ -56,11 +56,12 @@ function metric(el,label,value){
 export function createMole(rows=[],previous){
  const setup={duration:previous?.setup?.duration===null?null:45,limited:previous?.setup?.limited===true};
  const pace=Object.hasOwn(molePaces,previous?.pace)?previous.pace:'normal';
- return {setup,pool:buildMolePool(rows),round:null,missed:0,lives:null,duration:null,meter:null,penaltyClock:null,index:0,score:0,streak:0,wrong:0,phase:'ready',pace,pausedAt:null,deadline:null,nextAt:0,queue:[],current:null,hole:-1,feedback:'',timer:null,clock:null,impact:null};
+ return {setup,pool:buildMolePool(rows),round:null,missed:0,lives:null,duration:null,meter:null,penaltyClock:null,index:0,score:0,streak:0,wrong:0,phase:'ready',pace,pausedAt:null,deadline:null,nextAt:0,queue:[],current:null,hole:-1,feedback:'',timer:null,clock:null,impact:null,intro:null,introTimer:null,introClock:null};
 }
 export function stopMole(state){
  if(state?.timer!=null){clearInterval(state.timer);state.timer=null}
- if(state){state.clock=null;state.meter=null;state.penaltyClock=null;state.updatePlay=null;}
+ if(state?.introTimer!=null){clearInterval(state.introTimer);state.introTimer=null}
+ if(state){state.introClock=null;state.clock=null;state.meter=null;state.penaltyClock=null;state.updatePlay=null;}
 }
 export function nextMole(state,row,random=Math.random){
  if(!state.queue.length){
@@ -81,8 +82,24 @@ export function setMoleSetup(state,key,value){
  state.setup[key]=value;return true;
 }
 const overdue=(state,now)=>state.deadline!==null&&now>=state.deadline;
+export function openMolePractice(state){
+ if(state.phase!=='ready'||state.intro)return false;
+ state.intro={phase:'practice',left:3};
+ return true;
+}
+export function hitMolePractice(state){
+ if(state.phase!=='ready'||state.intro?.phase!=='practice')return false;
+ state.intro.phase='countdown';
+ return true;
+}
+export function tickMoleCountdown(state,hidden=false){
+ if(hidden||state.intro?.phase!=='countdown')return false;
+ if(--state.intro.left===0)state.intro.phase='finished';
+ return true;
+}
 export function startMole(state,rows,duration,now=Date.now(),random=Math.random,limited=false){
- if(state.phase!=='ready')return false;
+ if(state.phase!=='ready'||(state.intro&&state.intro.phase!=='finished'))return false;
+ state.intro=null;state.introClock=null;
  state.phase='play';state.duration=duration||null;state.deadline=duration?now+duration*1000:null;
  state.lives=limited?3:null;
  if(state.pool)startPool(state,molePaces[state.pace],now,random);
@@ -154,7 +171,7 @@ export function strikeMole(state,rows,expected,now=Date.now(),random=Math.random
  state.nextAt=state.impact.until+stay(state);
  return true;
 }
-const moleDisplayPhase=state=>state.phase==='paused'?'paused':state.impact?'play':state.phase;
+const moleDisplayPhase=state=>state.phase==='ready'&&state.intro?'intro':state.phase==='paused'?'paused':state.impact?'play':state.phase;
 const setText=(node,text)=>{if(node&&node.textContent!==text)node.textContent=text;};
 export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,requestPlay=begin=>begin()}){
  const total=st.pool?.correct??g.rows.length,doc=box.ownerDocument;
@@ -207,6 +224,35 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
    if(!startMole(st,g.rows,st.setup.duration,Date.now(),Math.random,st.setup.limited))return;
    audio.play('start');arm();redraw();scrollToPlay();if(st.round)focusTarget();else focus('mole-target');
  };
+ if(displayPhase==='intro'){
+   const intro=el('div',undefined,'mole-intro');
+   const heading=el('h3',st.pool?.goal??g.rows[0][0],'mole-intro-goal');
+   intro.append(heading);
+   if(st.intro.phase==='practice'){
+     const practice=button(undefined,()=>{
+       if(!hitMolePractice(st))return;
+       audio.play('good',g.theme);
+       redraw();focus('mole-intro-count');
+       st.introTimer=setInterval(()=>{
+         if(!tickMoleCountdown(st,doc.hidden))return;
+         if(st.intro.phase==='finished'){
+           clearInterval(st.introTimer);st.introTimer=null;
+           requestPlay(start);
+         }else setText(st.introClock,String(st.intro.left));
+       },1000);
+     },'mole-practice-button');
+     practice.id='mole-practice';
+     practice.append(portrait(el,'normal',g.theme),el('span','Deneme vuruşu'));
+     intro.append(practice);
+   }else{
+     const count=el('p',st.intro.left?String(st.intro.left):'Hazır','mole-intro-number');
+     count.id='mole-intro-count';count.tabIndex=-1;count.setAttribute('role','status');
+     st.introClock=count;
+     const hit=portrait(el,'bonk',g.theme);hit.classList.add('mole-intro-hit');
+     intro.append(hit,count);
+   }
+   box.append(intro);return;
+ }
  if(displayPhase==='ready'){
    warmMoleScene(doc,g.theme);
    const lobby=el('div',undefined,'mole-lobby'),copy=el('div',undefined,'mole-copy');
@@ -264,7 +310,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
    setupGroup('Süre','duration',[['45','45 sn',45],['untimed','Süresiz',null]]);
    copy.append(settings);
    const controls=el('div',undefined,'tools mole-controls');
-   controls.append(button('Başla',()=>requestPlay(start),'primary mole-start'),soundControl());
+   controls.append(button('Başla',()=>requestPlay(()=>{if(openMolePractice(st)){redraw();scrollToPlay();focus('mole-practice')}}),'primary mole-start'),soundControl());
    copy.append(controls);
    hero.append(heroSymbol,heroPortrait,el('span','✦','mole-spark one'),el('span','✦','mole-spark two'));
    lobby.append(copy,hero);box.append(lobby);return;
