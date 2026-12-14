@@ -31,3 +31,5 @@ Düzenleyicide her satıra aynı hedefi yaz: örneğin `Meyveleri vur! | Elma | 
 Köstebekler 3–4–3 yerleşimde kısa dalgalarla çıkar. Çıkışlar örtüşebilir; dalgaların arasında kısa bir boşluk vardır. **Can** (Sınırsız / 3 can) ve **Süre** (45 sn / Süresiz) ayrı ayarlardır; oyunu yalnızca **Başla** açar. 3 can seçildiğinde yanlış vuruş veya kaçan doğru bir can götürür; hızlı doğru vuruş iki puan kazandırır. Normal 45 saniyelik turda can sınırı yoktur.
 
 Normal ve süresiz turda yanlış köstebeğe vurunca saha çekilir ve yeni çıkışlar 5,5 saniye bekler. 45 saniye sayacı bu sırada durmaz. 3 can seçildiğinde bekleme yerine bir can gider.
+
+Yılbaşı sahnesinde kar tünelinin ön kenarı karakterin önüne gelir; doğru vuruşun puanı ve kar pufu hedefte çıkar. Yanlış vuruş beklemesi hedefin yanında görünür. Telefon ekranında oyun açıkken sayfa başlığı gizlenir, geri dönme ve tur kontrolleri kalır.

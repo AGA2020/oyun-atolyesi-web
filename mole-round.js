@@ -31,7 +31,7 @@ function startWave(round,random){
  round.waveLeft=Math.min(round.queue.length,random()<.55?2:3);
 }
 export function startPool(state,pace,now,random=Math.random){
- const round={queue:[],active:new Map(),reactions:new Map(),retreats:new Map(),penaltyUntil:0,waveLeft:0,lastHole:-1,nextSpawn:now};
+ const round={queue:[],active:new Map(),reactions:new Map(),retreats:new Map(),penaltyUntil:0,penaltyHole:null,waveLeft:0,lastHole:-1,nextSpawn:now};
  state.round=round;state.missed=0;
  refill(state,random);startWave(round,random);spawn(round,pace,now,random);
 }
@@ -60,7 +60,7 @@ export function stepPool(state,pace,now,random=Math.random){
        if(now>=hit.until){round.reactions.delete(hole);changed=true;}
      return changed;
    }
-   round.penaltyUntil=0;round.nextSpawn=now;state.feedback='';changed=true;
+   round.penaltyUntil=0;round.penaltyHole=null;round.nextSpawn=now;state.feedback='';changed=true;
  }
  for(const [hole,target] of round.active)
    if(now>=target.until){round.active.delete(hole);if(target.correct)missed++;changed=true;}
@@ -86,11 +86,11 @@ export function strikePool(state,target,now){
  const points=target.correct?(bonus?2:1):0;
  const round=state.round;
  const penalty=!target.correct&&state.lives===null;
- round.reactions.set(target.hole,{...target,points,penalty,until:now+(penalty?MOLE_WRONG_WAIT-530:reactionTime)});
+ round.reactions.set(target.hole,{...target,points,penalty,at:now,until:now+(penalty?MOLE_WRONG_WAIT-530:reactionTime)});
  if(target.correct){state.score+=points;state.feedback=bonus?'Hız bonusu! +2 puan':'Doğru! +1 puan';}
  else if(penalty){
    state.wrong++;state.feedback='Yanlış! Yeni köstebekleri bekle.';
-   round.penaltyUntil=now+MOLE_WRONG_WAIT;round.waveLeft=0;
+   round.penaltyUntil=now+MOLE_WRONG_WAIT;round.penaltyHole=target.hole;round.waveLeft=0;
    // Targets interrupted by someone else's wrong hit are not misses or consumed entries.
    const interrupted=[];
    for(const [hole,other] of round.active){
@@ -108,5 +108,5 @@ export function resumePool(round,delta){
  if(round.penaltyUntil)round.penaltyUntil+=delta;
  for(const target of round.retreats.values())target.until+=delta;
  for(const target of round.active.values()){target.from+=delta;target.until+=delta;}
- for(const hit of round.reactions.values())hit.until+=delta;
+ for(const hit of round.reactions.values()){hit.until+=delta;hit.at+=delta;}
 }

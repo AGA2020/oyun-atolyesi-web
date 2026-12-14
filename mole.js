@@ -1,5 +1,5 @@
 import {shuffle,themes} from './model.js?v=sahne1';
-import {buildMolePool,startPool,stepPool,strikePool,resumePool,MOLE_HOLES,MOLE_WRONG_WAIT,loseLives} from './mole-round.js?v=ayar1';
+import {buildMolePool,startPool,stepPool,strikePool,resumePool,MOLE_HOLES,MOLE_WRONG_WAIT,loseLives} from './mole-round.js?v=kis1';
 import {createMoleAudio} from './mole-audio.js?v=ses1';
 
 const audio=createMoleAudio();
@@ -72,7 +72,7 @@ export function resumeMole(state,now=Date.now()){
  const delta=Math.max(0,now-state.pausedAt);
  if(state.deadline!==null)state.deadline+=delta;
  state.nextAt+=delta;
- if(state.impact)state.impact.until+=delta;
+ if(state.impact){state.impact.until+=delta;state.impact.at+=delta;}
  if(state.round)resumePool(state.round,delta);
  state.pausedAt=null;state.phase='play';
  return true;
@@ -120,7 +120,7 @@ export function strikeMole(state,rows,expected,now=Date.now(),random=Math.random
  if(bonus){state.score++;state.feedback='Hız bonusu! +2 puan';}
  if(penalty)state.feedback='Yanlış! Yeni köstebekleri bekle.';
  else if(!correct){state.feedback='Yanlış! 1 can gitti.';loseLives(state,1);if(state.phase==='lost')return true;}
- state.impact={hole,correct,oldIndex,text:expected.text,points:bonus?2:1,penalty,until:now+(penalty?MOLE_WRONG_WAIT:hitPause)};
+ state.impact={hole,correct,oldIndex,text:expected.text,points:bonus?2:1,penalty,at:now,until:now+(penalty?MOLE_WRONG_WAIT:hitPause)};
  state.nextAt=state.impact.until+stay(state);
  return true;
 }
@@ -263,6 +263,10 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme}){
  const fieldWrap=el('div',undefined,'mole-arena');
  fieldWrap.append(el('i',undefined,'mole-deco left'),el('i',undefined,'mole-deco right'));
  const field=el('div',undefined,'mole-field');field.setAttribute('aria-label','Köstebek bahçesi');
+ const winter=g.theme==='winter';
+ const penaltyHole=winter?(st.round?.penaltyHole??(st.impact?.penalty?st.impact.hole:null)):null;
+ st.penaltyClock=penaltyEnd()?el('span',penaltyText(),'mole-penalty-clock'):null;
+ if(st.penaltyClock)st.penaltyClock.setAttribute('aria-hidden','true');
  for(let i=0;i<holes;i++){
    const hole=el('div',undefined,'mole-hole');
    const hit=st.round?st.round.reactions.get(i):(st.impact?.hole===i?st.impact:null);
@@ -272,6 +276,10 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme}){
      const impact=el('span',undefined,'mole-target mole-reaction');
      impact.dataset.hit=hit.correct?'good':'bad';if(hit.penalty)impact.dataset.penalty='true';impact.setAttribute('aria-hidden','true');
      impact.append(portrait(el,hit.correct?'bonk':'startled',g.theme),el('span',hit.text,'mole-label'),el('span',hit.correct?'+'+(hit.points??1):'×','mole-hit-badge'));
+     if(winter){
+       impact.style.setProperty('--hit-age',Math.max(0,Date.now()-hit.at)+'ms');
+       if(hit.correct)impact.append(el('span',undefined,'mole-snow-puff'));
+     }
      hole.append(impact);
    }else if(retreat){
      const sinking=el('span',undefined,'mole-target mole-retreat');sinking.setAttribute('aria-hidden','true');
@@ -305,6 +313,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme}){
      });
      hole.append(b);
    }else hole.setAttribute('aria-hidden','true');
+   if(i===penaltyHole&&st.penaltyClock){st.penaltyClock.classList.add('mole-penalty-local');hole.append(st.penaltyClock);}
    field.append(hole);
  }
  fieldWrap.append(field);box.append(fieldWrap);
@@ -312,8 +321,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme}){
  const feedback=el('p',st.feedback||'Yalnız doğru cevaba dokun.','mole-feedback'+kind);
  feedback.id='mole-status';feedback.tabIndex=-1;feedback.setAttribute('role','status');
  const footer=el('div',undefined,'mole-footer');footer.append(feedback);
- st.penaltyClock=penaltyEnd()?el('span',penaltyText(),'mole-penalty-clock'):null;
- if(st.penaltyClock){st.penaltyClock.setAttribute('aria-hidden','true');footer.append(st.penaltyClock);}
+ if(st.penaltyClock&&penaltyHole===null)footer.append(st.penaltyClock);
  if(!st.pool&&st.deadline===null&&st.lives===null){
    const skip=button('Sonraki köstebek',()=>{
      if(st.impact)return;

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="snow" x2=".2" y2="1"><stop stop-color="#f8f8ff"/><stop offset=".43" stop-color="#d2e7f5"/><stop offset="1" stop-color="#7491b8"/></linearGradient>
+ <linearGradient id="shade" x2=".2" y2="1"><stop stop-color="#829bc2" stop-opacity=".72"/><stop offset="1" stop-color="#5a779f" stop-opacity="0"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fff4d8" stop-opacity=".7"/><stop offset="1" stop-color="#fff4d8" stop-opacity="0"/></radialGradient>
+ <clipPath id="ridge"><path d="M0 228C39 212 54 196 93 188s50-38 83-44c42-5 83-30 120-42 34-10 41-24 80-25 25 0 39-18 66-20 50-3 99-25 152-20 53 1 80-4 119 6 19 4 31 16 51 15 55-1 57 17 103 26 25 5 38 0 62 12 59 30 79 16 110 46 17 16 33 10 54 16 46 15 64 39 107 47V680H0Z"/></clipPath>
+ <pattern id="grain" x="0" y="0" width="62" height="51" patternUnits="userSpaceOnUse"><path d="m4 7 2-.7m37 1 1-.5M16 18l1.6-.6m36 7 2-.9M1 35l1.5-.5m24 10 3-.5m29 4 1-1" fill="none" stroke="#fff" stroke-opacity=".54" stroke-linecap="round"/><circle cx="33" cy="23" r=".8" fill="#4d719b" opacity=".22"/><circle cx="10" cy="42" r=".6" fill="#4d719b" opacity=".33"/></pattern>
+</defs>
+<g clip-path="url(#ridge)">
+ <path fill="url(#snow)" d="M0 0h1200v680H0z"/>
+ <ellipse cx="1015" cy="126" rx="310" ry="268" fill="url(#sun)"/>
+ <path d="M-40 256c194-55 238-35 366-100C430 103 512 96 601 82c-80 32-102 49-182 73-103 29-162 95-231 98-91 5-182 22-228 67Z" fill="#feffff" opacity=".48"/>
+ <path d="M-8 435c115-76 164-33 227-90 60-56 130-18 224-38-53 40-147 50-207 91-79 49-173 23-244 84Z" fill="url(#shade)" opacity=".37"/>
+ <path d="M700 176c106-34 143-11 218-9s119 12 251 98c-110-39-151-40-197-43-107-8-159-60-272-46Z" fill="#7d99bc" opacity=".21"/>
+ <path d="M804 479c104-35 120-15 188-37 63-20 158-16 229 39-96-25-128-12-213 6-54 12-116 2-204-8Z" fill="#edf7fc" opacity=".39"/>
+ <path d="M-14 584c81-49 164-55 255-45s107 2 191-30 190-29 261-6c-169-1-182 55-339 68-97 9-191-21-368 48Z" fill="#cde6f1" opacity=".42"/>
+ <path fill="url(#grain)" d="M0 0h1200v680H0z"/>
+</g>
+<path d="M1 229c38-13 55-33 94-41 31-7 50-35 82-42 46-9 72-27 120-43 34-11 46-24 79-24 26 0 41-19 67-21 50-3 101-23 151-18 53 0 76-4 119 5 21 4 33 16 51 15 54-2 57 17 103 26 25 5 40 0 62 12 55 30 77 16 110 46 19 16 32 10 54 17 43 13 67 37 106 45" fill="none" stroke="#fafdff" stroke-opacity=".73" stroke-width="4" stroke-linecap="round"/>
+</svg>
