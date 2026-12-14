@@ -217,3 +217,21 @@ body:has(.mole-stage:is([data-world=space],[data-world=winter])) .mole-top butto
 @media(prefers-reduced-motion:reduce){
  .mole-stage:is([data-world=space],[data-world=winter]) .mole-reaction[data-hit=good]::after{display:none}
 }
+
+/* Scene picking stays in the lobby. Large touch targets, small preview art. */
+.mole-theme-picker{margin:.55rem 0 .65rem;padding:.42rem .52rem .45rem;border:1px solid #ffffff56;border-radius:.85rem;background:#151a32ac;min-inline-size:0}
+.mole-theme-picker legend{color:var(--glow);font-size:.89rem;padding:0 .22rem;font-weight:800}
+.mole-theme-featured{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.36rem}
+.mole-theme-picker .mole-theme-choice{display:grid;min-width:0;min-height:44px;gap:.23rem;justify-items:center;align-content:center;background:#232c49;color:#fff;border:1px solid #ffffff59;padding:.29rem .25rem;border-radius:.65rem;font-size:clamp(.78rem,1.5vw,.94rem);line-height:1.1;font-weight:800}
+.mole-theme-picker .mole-theme-choice:is(:hover,[aria-pressed=true]){border-color:var(--glow);background:#354261}
+.mole-theme-picker .mole-theme-choice[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--glow);color:var(--glow)}
+.mole-theme-picker .mole-theme-choice:focus-visible{outline:2px solid white;outline-offset:2px}
+.mole-theme-picture{display:grid;place-items:end center;width:100%;height:clamp(1.7rem,4.6vw,3.5rem);border-radius:.4rem;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 110%,#97c678 0 60%,transparent 61%),linear-gradient(#18392d,#427861)}
+.mole-theme-choice[data-theme=space] .mole-theme-picture{background:url('mole-space-scene.svg') center 44% / cover}
+.mole-theme-choice[data-theme=winter] .mole-theme-picture{background:url('mole-winter-scene.svg') center 59% / cover}
+.mole-theme-picture img{width:auto;height:94%;max-width:100%;max-height:3.25rem;object-fit:contain;filter:drop-shadow(0 2px 2px #1813399e)}
+.mole-theme-more{display:flex;flex-wrap:wrap;gap:.28rem;margin-top:.33rem}
+.mole-theme-more .mole-theme-choice{flex:1 1 auto}
+@media(max-width:420px){.mole-theme-picker{padding:.35rem}.mole-theme-more .mole-theme-choice{font-size:.73rem;padding-inline:.18rem}}
+.mole-theme-picker .mole-theme-choice > span:last-child{color:#f5f7ff}
+.mole-theme-picker .mole-theme-choice[aria-pressed=true] > span:last-child{color:var(--glow)}

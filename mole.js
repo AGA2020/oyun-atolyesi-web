@@ -1,4 +1,4 @@
-import {shuffle} from './model.js?v=sahne1';
+import {shuffle,themes} from './model.js?v=sahne1';
 import {createMoleAudio} from './mole-audio.js?v=ses1';
 
 const audio=createMoleAudio();
@@ -13,6 +13,7 @@ const worlds={
  forest:['Yosunlu Orman','✿'],night:['Ay Bahçesi','☾'],sun:['Güneşli Vadi','☀'],
  berry:['Meyve Tarlası','✿'],ocean:['Mercan Koyu','≈'],space:['Ay Üssü','✷'],winter:['Kış Şenliği','❄']
 };
+const featuredThemes=['forest','space','winter'], otherThemes=['night','sun','berry','ocean'];
 const faces={normal:'mole-mascot.svg',bonk:'mole-bonk.svg',startled:'mole-startled.svg'};
 function portrait(el,face='normal',world){
  const img=el('img',undefined,'mole-mascot');
@@ -101,7 +102,7 @@ export function strikeMole(state,rows,expected,now=Date.now(),random=Math.random
  state.nextAt=state.impact.until+stay(state);
  return true;
 }
-export function renderMole(g,st,box,{el,button,redraw,restart}){
+export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme}){
  const total=g.rows.length,doc=box.ownerDocument;
  const [world,symbol]=worlds[g.theme]??worlds.forest;
  const displayPhase=st.phase==='paused'?'paused':st.impact?'play':st.phase;
@@ -155,6 +156,19 @@ export function renderMole(g,st,box,{el,button,redraw,restart}){
      b.id='mole-pace-'+key;b.setAttribute('aria-pressed',String(st.pace===key));speedButtons.append(b);
    }
    speeds.append(speedButtons,el('p',molePaces[st.pace].hint,'mole-pace-hint'));copy.append(speeds);
+   const themeGroup=el('fieldset',undefined,'mole-theme-picker');
+   themeGroup.append(el('legend','Sahne seç'));
+   const themeButton=(key,featured)=>{
+     const b=button(undefined,()=>{if(chooseTheme(key))refresh('mole-theme-'+key)},'mole-theme-choice');
+     b.id='mole-theme-'+key;b.dataset.theme=key;b.setAttribute('aria-pressed',String(key===g.theme));
+     if(featured){const tile=el('span',undefined,'mole-theme-picture');
+       tile.setAttribute('aria-hidden','true');tile.append(portrait(el,'normal',key));b.append(tile);}
+     b.append(el('span',themes[key][0]));return b;
+   };
+   const featured=el('div',undefined,'mole-theme-featured'), more=el('div',undefined,'mole-theme-more');
+   featured.append(...featuredThemes.map(key=>themeButton(key,true)));
+   more.append(...otherThemes.map(key=>themeButton(key,false)));
+   themeGroup.append(featured,more);copy.append(themeGroup);
    const controls=el('div',undefined,'tools mole-controls');
    controls.append(button('Süresiz başla',()=>start(null),'primary'),button('45 saniyelik tur',()=>start(45)),soundControl());
    copy.append(controls);const hints=el('div',undefined,'mole-hints');
@@ -167,7 +181,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart}){
    const panel=el('div',undefined,'mole-finish mole-paused'), heading=el('h3','Oyun duraklatıldı');
    const meta=st.deadline===null?molePaces[st.pace].label+' tempo':'Kalan süre: '+seconds()+' sn';
    const go=button('Devam et',()=>{if(resumeMole(st)){arm();redraw();focus(st.impact?'mole-status':'mole-target')}},'primary');go.id='mole-resume';
-   panel.append(portrait(el),heading,el('p',meta),go,soundControl());box.append(panel);return;
+   panel.append(portrait(el,'normal',g.theme),heading,el('p',meta),go,soundControl());box.append(panel);return;
  }
  if(displayPhase==='done'||displayPhase==='time'){
    stopMole(st);

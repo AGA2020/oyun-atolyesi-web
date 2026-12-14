@@ -2,14 +2,14 @@ import {libraryKey,openLibrary} from './library.js?v=sahne1';
 import {findGames} from './game-search.js?v=1';
 import {types,themes,checkedGame,parseRows,printRows,parseImport,choiceTypes,moleOnlyTheme} from './model.js?v=sahne1';
 import {examples,modeHelp} from './extra-games.js?v=compact1';
-import {createMole,renderMole,stopMole,pauseMole} from './mole.js?v=sahne1';
+import {createMole,renderMole,stopMole,pauseMole} from './mole.js?v=lobi1';
 import {createMatch,renderMatch} from './match.js?v=match1';
 import {createQuiz,createTruth,retryMissed,renderQuiz} from './quiz.js?v=retry1';
 import {createDeck,renderDeck} from './deck.js?v=cards1';
 import {createWheel,renderWheel,stopWheel} from './wheel.js?v=wheel1';
 import {createBoxes,renderBoxes} from './box.js?v=box1';
 import {createOrder,createSort,renderOrder,renderSort,retrySort} from './puzzles.js?v=oynanis1';
-import {renderMenu} from './menu.js?v=sahne1';
+import {renderMenu} from './menu.js?v=lobi1';
 import {createGameLink,readGameLink,hasGameLink} from './share.js?v=sahne1';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
@@ -278,7 +278,10 @@ function render(){
    run.quiz=next;render();$('quiz-question')?.focus();
  }});
  if(run.match)return renderMatch(g,run.match,box,ui);
- if(run.mole)return renderMole(g,run.mole,box,ui);
+ if(run.mole)return renderMole(g,run.mole,box,{...ui,chooseTheme:theme=>{
+   if(run.mole.phase!=='ready'||g.theme===theme||!Object.hasOwn(themes,theme))return false;
+   run.g={...g,theme};return true;
+ }});
 }
 load(games[0]);
 showHome();

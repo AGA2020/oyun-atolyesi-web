@@ -1,4 +1,4 @@
-import {types,themes,checkedGame,moleOnlyTheme} from './model.js?v=sahne1';
+import {types,checkedGame,moleOnlyTheme} from './model.js?v=sahne1';
 import {examples} from './extra-games.js?v=puzzles1';
 export const menuGames=[
  ['mole','✦','#f9d969','#713b61'],
@@ -18,16 +18,11 @@ export function menuExample(type,theme){
  return checkedGame({type,title,theme:theme&&(type==='mole'||!moleOnlyTheme(theme))?theme:sampleThemes[type],rows:examples[type]});
 }
 export function renderMenu({doc,el,button,games,empty,share,play}){
- const grid=doc.getElementById('menuGames'), saved=doc.getElementById('menuSaved'), select=doc.getElementById('menuTheme');
- if(!select.options.length){
-   const defaultOption=el('option','Oyuna göre');defaultOption.value='';
-   select.append(defaultOption);
-   for(const [id,theme] of Object.entries(themes)){const opt=el('option',theme[0]+(moleOnlyTheme(id)?' · Köstebek':''));opt.value=id;select.append(opt)}
- }
+ const grid=doc.getElementById('menuGames'), saved=doc.getElementById('menuSaved');
  if(!grid.childElementCount){
    for(const [type,mark,paper,ink] of menuGames){
      const title=types[type],id='menu-play-'+type;
-     const tile=button(undefined,()=>play(menuExample(type,select.value),id),'menu-tile');
+     const tile=button(undefined,()=>play(menuExample(type),id),'menu-tile');
      tile.id=id;tile.setAttribute('aria-label',title+' oyna');
      tile.dataset.mode=type;tile.style.setProperty('--card-color',paper);tile.style.setProperty('--card-ink',ink);
      const picture=el('span',undefined,'menu-picture');picture.setAttribute('aria-hidden','true');

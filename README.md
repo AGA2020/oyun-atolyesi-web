@@ -19,5 +19,5 @@ Kayıtlı oyunlarda **Paylaş**, düzenleyicide **Diğer → Bağlantıyla payla
 
 ## Köstebek sahneleri
 
-- **Uzay / Ay Üssü** ve **Yılbaşı / Kış Şenliği** iki ayrı sahnedir. Ana ekrandaki tema seçicisinden örnek oyunda, düzenleyicide ise Köstebek Vurmaca türünü seçince kullanılabilir.
+- **Uzay / Ay Üssü** ve **Yılbaşı / Kış Şenliği** iki ayrı sahnedir. Köstebek Vurmaca’yı açıp başlangıç ekranındaki **Sahne seç** kartlarından göz atılabilir. Başka bir tema seçmek kayıtlı oyunun varsayılanını değiştirmez; kalıcı seçim düzenleyicide yapılır.
 - Yeni temalar sayacı, tempo ayarlarını, puanlamayı ve dokunma alanını değiştirmez. Tema oyunla kaydedilir ve paylaşım bağlantısında korunur.
