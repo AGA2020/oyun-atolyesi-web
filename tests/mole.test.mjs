@@ -337,3 +337,22 @@ test('isınma vuruşu ve 3–2–1, 45 saniyeyi ya da puanı kullanmaz',async()=
  assert.equal(state.deadline,54000);assert.equal(state.lives,3);assert.equal(state.score,0);
  assert.equal(state.intro,null);
 });
+
+test('askıya alınmış ses, başlat düğmesinde açılır ve efekt ancak açılınca oynar',async()=>{
+ const {createMoleAudio}=await import('../mole-audio.js');
+ let unlockCount=0,sounds=0,finish;
+ const audioParam=()=>({setValueAtTime(){},exponentialRampToValueAtTime(){}});
+ class Audio {
+  state='suspended';destination={};currentTime=10;
+  resume(){unlockCount++;return new Promise(r=>{finish=()=>{this.state='running';r()}});}
+  createGain(){return {connect(){},gain:audioParam()};}
+  createOscillator(){return {connect(){},frequency:audioParam(),start(){sounds++;},stop(){}};}
+ }
+ const sound=createMoleAudio({Audio,storage:{getItem:()=>null,setItem(){}}});
+ assert.ok(sound.unlock() instanceof Promise);
+ assert.equal(unlockCount,1);assert.equal(sounds,0);
+ assert.ok(sound.play('good'));assert.equal(sounds,0);
+ finish();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(sounds,3);
+ sound.toggle();assert.equal(sound.unlock(),false);assert.equal(sound.play('good'),false);
+});

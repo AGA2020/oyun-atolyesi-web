@@ -1,7 +1,7 @@
 import {visualMoleAnswer,visualMoleName} from './mole-visuals.js?v=fen1';
 import {shuffle,themes} from './model.js?v=sahne1';
 import {buildMolePool,startPool,stepPool,strikePool,resumePool,MOLE_HOLES,MOLE_WRONG_WAIT,loseLives,poolReview,noteMoleStreak} from './mole-round.js?v=seri1';
-import {createMoleAudio} from './mole-audio.js?v=ses2';
+import {createMoleAudio} from './mole-audio.js?v=ses-ac';
 
 const audio=createMoleAudio();
 
@@ -179,6 +179,8 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
  const displayPhase=moleDisplayPhase(st);
  st.updatePlay=null;
  box.classList.add('mole-stage');
+ // The struck target can disappear on pointerdown; catch touch release on the board.
+ box.addEventListener('pointerup',e=>{if(e.pointerType==='touch')audio.unlock();},true);
  box.dataset.world=g.theme;
  box.dataset.phase=displayPhase;
  const milliseconds=()=>Math.max(0,st.deadline-(st.pausedAt??Date.now()));
@@ -310,7 +312,7 @@ export function renderMole(g,st,box,{el,button,redraw,restart,chooseTheme,reques
    setupGroup('Süre','duration',[['45','45 sn',45],['untimed','Süresiz',null]]);
    copy.append(settings);
    const controls=el('div',undefined,'tools mole-controls');
-   controls.append(button('Başla',()=>requestPlay(()=>{if(openMolePractice(st)){redraw();scrollToPlay();focus('mole-practice')}}),'primary mole-start'),soundControl());
+   controls.append(button('Başla',()=>{audio.unlock();requestPlay(()=>{if(openMolePractice(st)){redraw();scrollToPlay();focus('mole-practice')}});},'primary mole-start'),soundControl());
    copy.append(controls);
    hero.append(heroSymbol,heroPortrait,el('span','✦','mole-spark one'),el('span','✦','mole-spark two'));
    lobby.append(copy,hero);box.append(lobby);return;

@@ -1,4 +1,5 @@
 const pref='oyun-atolyesi-mole-muted';
+const outputLevel=.88;
 export const cues={
  start:[['sine',390,580,0,.095,.13]],
  good:[['triangle',510,365,0,.08,.22],['sine',660,660,.045,.11,.13],['sine',880,880,.12,.13,.12]],
@@ -23,15 +24,20 @@ export function moleCue(id,world){
  return (Object.hasOwn(impactPalettes,world)?impactPalettes[world][id]:null)??{tones:cues[id]};
 }
 export function createMoleAudio({Audio=globalThis.AudioContext??globalThis.webkitAudioContext,storage={getItem:k=>globalThis.localStorage?.getItem(k),setItem:(k,v)=>globalThis.localStorage?.setItem(k,v)}}={}){
- let context, bus, grit, muted=false;
+ let context, bus, grit, muted=false, sequence=0;
  try{muted=storage.getItem(pref)==='1'}catch{}
- function prime(){
+ function unlock(){
    if(muted||!Audio)return false;
    try{
-     if(!context){
-       context=new Audio();bus=context.createGain();bus.gain.value=.55;bus.connect(context.destination);
+     if(!context||context.state==='closed'){
+       const next=new Audio(), master=next.createGain();
+       master.gain.value=outputLevel;master.connect(next.destination);
+       context=next;bus=master;grit=null;
      }
-     if(context.state==='suspended'||context.state==='interrupted')context.resume()?.catch(()=>{});
+     // Call resume in the original button/touch activation, not the countdown timer.
+     if(context.state!=='running'){
+       return Promise.resolve(context.resume()).then(()=>context.state==='running',()=>false);
+     }
      return true;
    }catch{return false}
  }
@@ -54,7 +60,14 @@ export function createMoleAudio({Audio=globalThis.AudioContext??globalThis.webki
  }
  function play(id,world){
    const cue=moleCue(id,world);
-   if(!cue||!prime())return false;
+   if(!cue||muted)return false;
+   const ticket=++sequence, ready=unlock();
+   if(ready===true)return emit(cue);
+   if(!ready)return false;
+   ready.then(ok=>{if(ok&&!muted&&ticket===sequence)emit(cue)});
+   return true;
+ }
+ function emit(cue){
    try{
      const now=context.currentTime+.007;
      for(const [wave,from,to,offset,length,level] of cue.tones){
@@ -68,11 +81,11 @@ export function createMoleAudio({Audio=globalThis.AudioContext??globalThis.webki
    }catch{return false}
  }
  function toggle(){
-   muted=!muted;
-   if(bus)bus.gain.value=muted?0:.55;
+   muted=!muted;++sequence;
+   if(bus)bus.gain.value=muted?0:outputLevel;
    try{storage.setItem(pref,muted?'1':'0')}catch{}
    if(!muted)play('start');
    return !muted;
  }
- return {play,toggle,enabled:()=>!muted,available:!!Audio};
+ return {play,unlock,toggle,enabled:()=>!muted,available:!!Audio};
 }
