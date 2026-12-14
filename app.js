@@ -13,7 +13,7 @@ import {createDeck,renderDeck} from './deck.js?v=cards1';
 import {createWheel,renderWheel,stopWheel} from './wheel.js?v=wheel1';
 import {createBoxes,renderBoxes} from './box.js?v=box1';
 import {createOrder,createSort,renderOrder,renderSort,retrySort} from './puzzles.js?v=oynanis1';
-import {renderMenu} from './menu.js?v=havuz1';
+import {menuExample,renderMenu} from './menu.js?v=fen-rota';
 import {createGameLink,readGameLink,hasGameLink} from './share.js?v=sahne1';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
@@ -93,7 +93,9 @@ function list(){
  }
  const editItems=visible.map(g=>{const b=button(g.title,()=>{if(canMove())load(g)});b.setAttribute('aria-current',String(g.id===active));b.title=types[g.type];return b});
  $('games').replaceChildren(...(editItems.length?editItems:[el('p',empty,'menu-empty')]));
- renderMenu({doc:document,el,button,games:visible,empty,share:openShare,play:(g,focusId)=>start(g,'home',focusId)});
+ renderMenu({doc:document,el,button,games:visible,empty,share:openShare,
+   play:(g,focusId)=>start(g,'home',focusId),
+   playExample:(type,focusId)=>type==='mole'?launchScience(focusId):start(menuExample(type),'home',focusId)});
 }
 function chips(){
  for(const [target,options,chosen,set] of [['types',types,type,t=>{
@@ -139,13 +141,15 @@ function showEditor(){
 }
 $('navHome').onclick=()=>showHome('menuTitle');
 $('navEditor').onclick=showEditor;
+function selectedScienceGame(){return scienceGames[$('scienceGrade').value];}
+function launchScience(focusId){start(selectedScienceGame(),'home',focusId);}
 function refreshScienceChoice(){
- const game=scienceGames[$('scienceGrade').value];
+ const game=selectedScienceGame();
  $('scienceGameTitle').textContent=game.title;
  $('sciencePlay').setAttribute('aria-label',game.title+' oyna');
 }
 $('scienceGrade').onchange=refreshScienceChoice;
-$('sciencePlay').onclick=()=>start(scienceGames[$('scienceGrade').value],'home','sciencePlay');
+$('sciencePlay').onclick=()=>launchScience('sciencePlay');
 refreshScienceChoice();
 $('menuImport').onclick=()=>{showEditor();$('import').click()};
 document.querySelector('.brand').addEventListener('click',e=>{if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();showHome('menuTitle')});

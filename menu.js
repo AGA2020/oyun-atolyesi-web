@@ -17,12 +17,12 @@ export function menuExample(type,theme){
  const title=types[type];
  return checkedGame({type,title,theme:theme&&(type==='mole'||!moleOnlyTheme(theme))?theme:sampleThemes[type],rows:examples[type]});
 }
-export function renderMenu({doc,el,button,games,empty,share,play}){
+export function renderMenu({doc,el,button,games,empty,share,play,playExample=(type,id)=>play(menuExample(type),id)}){
  const grid=doc.getElementById('menuGames'), saved=doc.getElementById('menuSaved');
  if(!grid.childElementCount){
    for(const [type,mark,paper,ink] of menuGames){
      const title=types[type],id='menu-play-'+type;
-     const tile=button(undefined,()=>play(menuExample(type),id),'menu-tile');
+     const tile=button(undefined,()=>playExample(type,id),'menu-tile');
      tile.id=id;tile.setAttribute('aria-label',title+' oyna');
      tile.dataset.mode=type;tile.style.setProperty('--card-color',paper);tile.style.setProperty('--card-ink',ink);
      const picture=el('span',undefined,'menu-picture');picture.setAttribute('aria-hidden','true');
