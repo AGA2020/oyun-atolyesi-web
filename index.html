@@ -12,7 +12,7 @@
      <label for="scienceUnit">Ünite<select id="scienceUnit"></select></label>
      <label for="scienceTopic">Konu<select id="scienceTopic"></select></label>
    </div>
-   <div class="science-activity"><strong id="scienceGameTitle" aria-live="polite"></strong><button id="sciencePlay" class="primary" type="button">Oyna</button></div>
+   <div class="science-activity"><strong id="scienceGameTitle" aria-live="polite"></strong><div class="share-actions"><button id="scienceShare" type="button">Paylaş</button><button id="sciencePlay" class="primary" type="button">Oyna</button></div></div>
  </section>
  <section class="menu-section menu-examples" aria-labelledby="menuTitle"><div class="menu-section-head"><a class="menu-jump" href="#menuLibrary">Oyunlarım ↓</a></div><div id="menuGames" class="menu-grid"></div></section>
  <section class="menu-section" aria-labelledby="menuLibrary"><div class="menu-section-head"><h2 id="menuLibrary" tabindex="-1">Oyunlarım</h2><button id="menuImport" class="menu-import" type="button">İçe aktar</button></div><div class="library-filters"><label class="library-search-field" for="menuGameSearch"><span>Oyun ara</span><input id="menuGameSearch" type="search" maxlength="100" placeholder="Ada göre ara" autocomplete="off"></label><label for="menuGameType"><span>Oyun türü</span><select id="menuGameType"><option value="">Tüm türler</option></select></label><button id="menuGameClear" type="button" class="library-filter-clear" hidden>Temizle</button></div><p id="menuGameCount" class="library-filter-count" role="status" aria-atomic="true"></p><div id="menuSaved" class="menu-saved"></div></section>
@@ -51,8 +51,8 @@
 <div class="tools"><button id="previewImport" type="button">Önizle</button><button id="applyImport" class="primary" type="button" disabled>Oyunlara ekle</button></div></form></dialog>
 <dialog id="shareDialog" aria-labelledby="shareTitle"><form method="dialog">
 <div class="workhead"><h2 id="shareTitle">Oyun bağlantısı</h2><button value="cancel" aria-label="Kapat">✕</button></div>
-<p id="shareGameName" class="share-game-name"></p><p class="muted small">Bağlantı soruları ve doğru cevapları içerir. Bağlantıya sahip herkes içeriği görebilir.</p>
+<p id="shareGameName" class="share-game-name"></p><p id="shareInfo" class="muted small"></p>
 <label for="shareLink">Paylaşılabilir bağlantı</label><input id="shareLink" type="url" readonly><p id="shareStatus" class="small" role="status"></p>
 <div class="tools"><button id="copyShareLink" class="primary" type="button" disabled>Bağlantıyı kopyala</button></div>
 </form></dialog>
-<script type="module" src="app.js?v=tekrar1"></script></body></html>
+<script type="module" src="app.js?v=konu-baglantisi"></script></body></html>

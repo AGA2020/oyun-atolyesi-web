@@ -61,3 +61,21 @@ export function selectScience(grade,unitId,topicId){
  const selectedTopic=selectedUnit.topics.find(x=>x.id===topicId)??selectedUnit.topics[0];
  return {units,unit:selectedUnit,topic:selectedTopic};
 }
+
+// Public catalogue links contain only identifiers, never the answer list.
+export function readScienceLink(search){
+ const params=new URLSearchParams(search);
+ const grade=params.get('sinif'),unitId=params.get('unite'),topicId=params.get('konu');
+ if(!Object.hasOwn(scienceUnits,grade))return null;
+ const selected=selectScience(grade,unitId,topicId);
+ if(selected.unit.id!==unitId||selected.topic.id!==topicId)return null;
+ return {grade,...selected};
+}
+export function createScienceLink(base,grade,unitId,topicId){
+ const url=new URL(base);
+ if(url.protocol!=='https:'&&url.protocol!=='http:')throw Error('Paylaşmak için siteyi web adresinden aç.');
+ url.search=new URLSearchParams({sinif:grade,unite:unitId,konu:topicId}).toString();
+ url.hash='';
+ if(!readScienceLink(url.search))throw Error('Paylaşılabilir bir Fen konusu seç.');
+ return url.href;
+}

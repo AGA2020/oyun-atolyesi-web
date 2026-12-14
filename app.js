@@ -1,5 +1,5 @@
 import {moleVisualOptions,visualMoleName} from './mole-visuals.js?v=makine1';
-import {selectScience} from './science-games.js?v=makine1';
+import {selectScience,createScienceLink,readScienceLink} from './science-games.js?v=konu-baglantisi';
 import {libraryKey,openLibrary} from './library.js?v=sahne1';
 import {findGames} from './game-search.js?v=1';
 import {types,themes,checkedGame,parseRows,printRows,parseImport,choiceTypes,moleOnlyTheme} from './model.js?v=sahne1';
@@ -177,7 +177,22 @@ $('scienceGrade').onchange=()=>refreshScienceChoice({units:true,topics:true});
 $('scienceUnit').onchange=()=>refreshScienceChoice({topics:true});
 $('scienceTopic').onchange=()=>refreshScienceChoice();
 $('sciencePlay').onclick=()=>launchScience('sciencePlay');
+$('scienceShare').onclick=()=>{
+ const {unit,topic}=scienceChoice();
+ const {title}=topic.game,grade=$('scienceGrade').value;
+ openShare({...topic.game,title:grade+'. sınıf · '+title},
+   ()=>createScienceLink(window.location.href,grade,unit.id,topic.id));
+};
 refreshScienceChoice({units:true,topics:true});
+function restoreScienceLink(){
+ if(hasGameLink(window.location.hash))return;
+ const saved=readScienceLink(window.location.search);
+ if(!saved)return;
+ $('scienceGrade').value=saved.grade;
+ scienceOptions('scienceUnit',saved.units,saved.unit,x=>x.label);
+ scienceOptions('scienceTopic',saved.unit.topics,saved.topic,x=>x.game.title);
+ refreshScienceChoice();launchScience('sciencePlay');
+}
 $('menuImport').onclick=()=>{showEditor();$('import').click()};
 document.querySelector('.brand').addEventListener('click',e=>{if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();showHome('menuTitle')});
 function edit(){leaveMoleFullscreen(run,$('game'));delete $('game').dataset.moleView;stopMole(run?.mole);stopWheel(run?.wheel);run=null;delete document.body.dataset.playing;setView('editor');$('game').hidden=true;$('editor').hidden=false;$('play').hidden=false}
@@ -228,14 +243,15 @@ $('exportOne').onclick=()=>editAction(()=>download([draft()],'oyun.json'));
 $('shareOne').onclick=()=>editAction(()=>openShare(draft()));
 const shareDialog=$('shareDialog'), shareLink=$('shareLink'), copyShare=$('copyShareLink'), shareStatus=$('shareStatus');
 let shareRevision=0;
-async function openShare(game){
+async function openShare(game,directLink){
  const generation=++shareRevision;
  $('shareGameName').textContent=game.title;
+ $('shareInfo').textContent=directLink?'Bağlantı seçili Fen konusunu açar.':'Bağlantı soruları ve doğru cevapları içerir. Bağlantıya sahip herkes içeriği görebilir.';
  shareLink.value='';copyShare.disabled=true;
  shareStatus.textContent='Bağlantı hazırlanıyor…';
  shareDialog.showModal();
  try{
-   const result=await createGameLink(game,window.location.href);
+   const result=directLink?directLink():await createGameLink(game,window.location.href);
    if(generation!==shareRevision||!shareDialog.open)return;
    shareLink.value=result;copyShare.disabled=false;shareStatus.textContent='';
  }catch(e){
@@ -441,4 +457,5 @@ function render(){
 load(games[0]);
 showHome();
 refreshSharedGame();
+restoreScienceLink();
 if(initialReadError)status(initialReadError);

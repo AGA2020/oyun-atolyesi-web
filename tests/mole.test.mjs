@@ -402,3 +402,14 @@ test('tekrar turu sadece kaçan doğruları alır ve asıl havuzu değiştirmez'
  assert.equal(replayPool.goal,goal);
  assert.equal(JSON.stringify(state.pool),original);
 });
+
+test('Fen konu bağlantısı yalnız seçilen etkinliği açar ve bozuk seçimi reddeder',async()=>{
+ const {createScienceLink,readScienceLink}=await import('../science-games.js');
+ const url=new URL(createScienceLink('https://example.org/atolye/?test=1#oyun=old','6','elektrik','yalitkanlar'));
+ assert.equal(url.pathname,'/atolye/');assert.equal(url.hash,'');
+ assert.deepEqual([...url.searchParams.keys()],['sinif','unite','konu']);
+ assert.equal(readScienceLink(url.search).topic.game.title,'Elektrik yalıtkanları');
+ assert.equal(readScienceLink('?sinif=8&unite=elektrik&konu=yalitkanlar'),null);
+ assert.equal(readScienceLink('?sinif=6&unite=elektrik'),null);
+ assert.throws(()=>createScienceLink(url.href,'6','yansima','iletkenler'));
+});
